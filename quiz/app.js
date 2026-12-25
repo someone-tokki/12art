@@ -378,7 +378,7 @@ function sharePicture(canvas, title, alt) {
 }
 const openShare = ({ mine, best, facts, user, closest }) => {
   const named = (type) => facts.map(([, x]) => byId.get(x.id)).find((n) => n.type === type)?.name;
-  sharePicture(drawShare({ mine, best, user, dimensions, similarity: closest[0].similarity, artist: named("artist"), city: named("city") }), tx`我的审美-${best.name}`, tx`审美结果：最接近${best.name}`);
+  sharePicture(drawShare({ mine, best, user, dimensions, hash: encode(user), similarity: closest[0].similarity, artist: named("artist"), city: named("city") }), tx`我的审美-${best.name}`, tx`审美结果：最接近${best.name}`);
 };
 /** 图片是发给别人看的，所以没填名字的自己写成“我” */
 function shareCompare(people) {
@@ -388,7 +388,7 @@ function shareCompare(people) {
     people: named.map((p) => ({ name: p.name, vector: p.vector, color: p.hex, nearest: nearestOf(p, true), title: p.id ? p.name : match(p.vector, movements, ids, 1)[0]?.name ?? tx`均衡` })),
     similarity: top.similarity, word: two ? verdict(top.exact) : tx`最像的是${named[top.a].name}和${named[top.b].name}`,
     note: tx`最像的地方：${names(gaps.slice(0, 3))}。差别最大：${names(gaps.slice(-2).reverse())}。`,
-    dimensions, source: people.some((p) => p.id) && tx`艺术家和流派的数值是编辑判断，不是本人表态`,
+    dimensions, hash: encodePeople(people, ids), source: people.some((p) => p.id) && tx`艺术家和流派的数值是编辑判断，不是本人表态`,
   });
   const title = joined(named.map((p) => p.name));
   sharePicture(canvas, tx`审美对比-${title}`, two ? tx`${title}的审美相似度 ${top.similarity}%` : tx`${title}的审美对比`);

@@ -1,14 +1,13 @@
 import { ASPECTS, similarity } from "../lib/quiz.mjs";
 import { SHAPES } from "../lib/compare.mjs";
 import { english, tx } from "../lib/lang.mjs";
+import { qr } from "../lib/qr.mjs";
 
 // 分享图片：在浏览器里用画布画好，不上传。3:4 竖图，适合手机保存和发到社交平台
 const W = 1200, H = 1600, M = 72;
 // 颜色和 quiz/style.css 一致；画布读不到样式表，改一处要改两处
 const PAPER = "#f8f7f3", INK = "#22211e", SOFT = "#6a675f", FONT = (english ? 'Baskerville, "Palatino Linotype", Palatino, Georgia, ' : "") + '"Songti SC", "Source Han Serif SC", "Noto Serif CJK SC", STSong, SimSun, serif';
-// 网址和它的二维码：29 行，每行一个十六进制数。换网址要重新生成
 const SITE = "someone-tokki.github.io/12art";
-const QR = "1fcb267f 1057e641 174e725d 174f345d 175def5d 104a7b41 1fd5557f cee00 15475b12 1e991dc9 74f90b7 16b30842 8650bcb 132681c9 14c644bb 68fe8da b624bcb 5bb4dcd 137b80e3 d271d1a 11e63bf0 158b17 1fc64f5b 104ed91b 175b7df3 1748d2b7 1752cb39 10446952 1fd77bdb".split(" ").map((row) => parseInt(row, 16).toString(2).padStart(29, "0"));
 
 /** 一张空白的纸，和几样常用的画法 */
 function paper() {
@@ -21,13 +20,13 @@ function paper() {
     c.fillStyle = color; c.textAlign = align; c.fillText(value, x, y);
     return c.measureText(value).width;
   };
-  // 最下面：左边网址，右边二维码。二维码指向首页，不带结果。返回左边还剩多宽
-  const foot = (note) => {
-    const n = 5, size = n * QR.length, x = W - M - size, y = H - M - size;
-    c.fillStyle = INK; QR.forEach((row, j) => [...row].forEach((on, i) => { if (on === "1") c.fillRect(x + i * n, y + j * n, n, n); }));
-    text(SITE, M, H - M, { size: 28, color: SOFT });
-    if (note) text(note, M, H - M - 44, { size: 20, color: SOFT, max: x - M - 40 });
-    return x - M - 40;
+  // 最下面：左边网址，右边二维码。hash 是结果或对比的那段（#r=、#vs=），扫码直接打开它；太长放不下就只到首页。返回左边还剩多宽
+  const foot = (hash, hint, note) => {
+    const own = qr(`https://${SITE}/${hash}`, 15), code = own ?? qr(`https://${SITE}/`), n = Math.max(3, Math.min(5, Math.floor(250 / code.length))), size = n * code.length, x = W - M - size, y = H - M - size, side = x - M - 40;
+    c.fillStyle = INK; code.forEach((row, j) => row.forEach((on, i) => { if (on) c.fillRect(x + i * n, y + j * n, n, n); }));
+    text(own ? `${SITE}${english ? "  " : "　"}${hint}` : SITE, M, H - M, { size: 28, color: SOFT, max: side, min: 20 });
+    if (note) text(note, M, H - M - 44, { size: 20, color: SOFT, max: side });
+    return { side, corner: y };
   };
   c.textBaseline = "alphabetic"; c.fillStyle = PAPER; c.fillRect(0, 0, W, H);
   return { canvas, c, text, foot };
@@ -89,7 +88,7 @@ export function palette(user) {
 
 /**
  * 个人图：上面是十条色带，下面是结果。
- * data: { mine, best, similarity, artist, city, user, dimensions }
+ * data: { mine, best, similarity, artist, city, user, dimensions, hash }
  */
 export function drawShare(data) {
   const { canvas, c, text, foot } = paper(), tall = 112, colors = palette(data.user);
@@ -100,11 +99,11 @@ export function drawShare(data) {
     dots(c, [0, y, W, tall], (x) => 0.05 + 0.95 * Math.exp(-0.8 * ((x - at) / spread) ** 2), { color: colors[i], angle: { structure: 15, atmosphere: 75, idea: 45 }[d.aspect] });
     c.restore();
   });
-  const { artist, city } = data, side = foot();
+  const { artist, city } = data, { side, corner } = foot(data.hash, tx`扫码看完整结果`);
   text(data.mine ? tx`我的审美最接近` : tx`这份审美最接近`, M, 1186, { size: 28, color: SOFT });
   text(tx`相似度 ${data.similarity}%`, W - M, 1186, { size: 28, color: SOFT, align: "right" });
   text(data.best.name, M - 4, 1290, { size: 96, bold: true, max: W - 2 * M, min: 40 });
-  text(data.best.fit, M, 1356, { size: 34, max: W - 2 * M, min: 24 });
+  text(data.best.fit, M, 1356, { size: 34, max: corner < 1370 ? side : W - 2 * M, min: 24 });
   if (artist || city) text(artist && city ? tx`最像${artist}，适合住在${city}。` : artist ? tx`最像${artist}。` : tx`适合住在${city}。`, M, 1410, { size: 28, color: SOFT, max: side, min: 20 });
   return canvas;
 }
@@ -120,7 +119,7 @@ function plate({ size, lines, step }, x, y, blur, area) {
 
 /**
  * 对比图，2–4 人：各自最像的流派（艺术家用本人名字）用自己的颜色叠印在一起，和第一个人越不像，印得越虚。
- * data: { people: [{ name, vector, color, nearest, title }], similarity, word, note, dimensions, source }
+ * data: { people: [{ name, vector, color, nearest, title }], similarity, word, note, dimensions, hash, source }
  */
 export function drawCompare(data) {
   const { canvas, c, text, foot } = paper(), { people } = data, ids = data.dimensions.map((d) => d.id), n = people.length;
@@ -137,15 +136,16 @@ export function drawCompare(data) {
   });
   c.globalCompositeOperation = "source-over";
 
+  // 二维码偏大时，数字和名字往上让一点
+  const { side, corner } = foot(data.hash, tx`扫码看完整对比`, data.source), up = corner < 1300 ? 22 : 0;
   c.font = `600 200px Baskerville, ${FONT}`; c.fillStyle = INK; c.textAlign = "left";
-  const value = `${data.similarity}%`, used = c.measureText(value).width; c.fillText(value, M - 6, 1140);
-  text(data.word, M + used + 32, 1140, { size: 46, bold: true, max: W - 2 * M - used - 32, min: 24 });
+  const value = `${data.similarity}%`, used = c.measureText(value).width; c.fillText(value, M - 6, 1140 - up);
+  text(data.word, M + used + 32, 1140 - up, { size: 46, bold: true, max: W - 2 * M - used - 32, min: 24 });
   const col = (W - 2 * M) / n;
   people.forEach((p, i) => {
-    const x = M + i * col; c.save(); c.translate(x + 12, 1215); c.scale(1.2, 1.2); c.fillStyle = p.color; c.fill(new Path2D(SHAPES[i])); c.restore();
-    text(p.name, x + 38, 1226, { size: 34, bold: true, max: col - 58, min: 20 }); text(p.nearest, x, 1270, { size: 25, color: SOFT, max: col - 20, min: 19 });
+    const x = M + i * col; c.save(); c.translate(x + 12, 1215 - up); c.scale(1.2, 1.2); c.fillStyle = p.color; c.fill(new Path2D(SHAPES[i])); c.restore();
+    text(p.name, x + 38, 1226 - up, { size: 34, bold: true, max: col - 58, min: 20 }); text(p.nearest, x, 1270 - up, { size: 25, color: SOFT, max: col - 20, min: 19 });
   });
-  text(data.note, M, 1346, { size: 30, max: W - 2 * M, min: 22 });
-  foot(data.source);
+  text(data.note, M, 1346, { size: 30, max: corner < 1360 ? side : W - 2 * M, min: 22 });
   return canvas;
 }
