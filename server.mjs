@@ -6,7 +6,8 @@ import fs from "node:fs";
 import path from "node:path";
 import { execFile } from "node:child_process";
 import { fileURLToPath } from "node:url";
-import { KEYED, keyOf } from "./lib/keyed.mjs";
+import { KEYED } from "./lib/keyed.mjs";
+import { keyOf } from "./lib/keys.mjs";
 
 const PORT = Number(process.argv[2]) || 4174, ROOT = path.dirname(fileURLToPath(import.meta.url)), SHOWS = path.join(ROOT, "data/shows.json");
 /** 一小时内查过就直接用，免得连做几次题时反复打扰二十多家美术馆 */
@@ -41,7 +42,7 @@ http.createServer(async (req, res) => {
     let from, term; try { ({ from, term } = await asked(req)); } catch { return send(res, 400); }
     if (!Object.hasOwn(KEYED, from) || typeof term !== "string" || !term.trim() || term.length > 200) return send(res, 400);
     const key = keyOf(from); if (!key) return send(res, 204);
-    try { return send(res, 200, JSON.stringify(await KEYED[from].find(term.trim(), key)), TYPES[".json"]); } catch (e) { console.log(`${KEYED[from].name}没查成：${e.name === "TimeoutError" ? "等太久" : e.message}`); return send(res, 502, "没有查成"); }
+    try { return send(res, 200, JSON.stringify(await KEYED[from].find(term.trim(), key)), TYPES[".json"]); } catch (e) { console.log(`${KEYED[from].name}没查成：${e.name === "TimeoutError" ? "等太久" : e.message}`); return e.limited ? send(res, 429, "次数用完了") : send(res, 502, "没有查成"); }
   }
   if (!["GET", "HEAD"].includes(req.method)) return send(res, 405);
   // 不给隐藏文件，也不能跑出项目文件夹

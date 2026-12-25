@@ -1,0 +1,15 @@
+{
+  // Cloudflare Workers 的配置，说明见 worker/index.mjs。这里不能写密钥
+  "name": "art12-lookup",
+  "main": "index.mjs",
+  // lib/keyed.mjs 用到 redirect: "error"，从这个日期起才支持
+  "compatibility_date": "2026-12-22",
+  "workers_dev": true,
+  "preview_urls": false,
+  "observability": { "enabled": false },
+  // 每个访客每分钟 20 次（一次“扩大搜索”用 3 次）。Cloudflare 各地分开算，是大概的数
+  "ratelimits": [{ "name": "VISITOR", "namespace_id": "1201", "simple": { "limit": 20, "period": 60 } }],
+  // 每个来源每天的次数和当天的结果
+  "durable_objects": { "bindings": [{ "name": "LEDGER", "class_name": "Ledger" }] },
+  "exports": { "Ledger": { "type": "durable-object", "storage": "sqlite" } }
+}
