@@ -4,7 +4,7 @@ import { findEntries, saveExtra, toNode, withExtra } from "../lib/cloud.mjs";
 import { elsewhere, nearest, plain, spellings } from "../lib/search.mjs";
 import { picture } from "../lib/picture.mjs";
 import { MOST, NAME, SHAPES, decodePeople, divides, encodePeople, keyOf, pairs, part, readLink, shared, spreads, stack, tidy, verdict } from "../lib/compare.mjs";
-import { drawCompare, drawShare, logoReady } from "./share.js";
+import { drawCompare, drawShare } from "./share.js";
 import { makeVisits } from "./visit.js";
 import { makeHome } from "./home.js";
 import { cap, clue, english, localize, localizeNode, localizeQuiz, other, tr, tx, TYPE } from "../lib/lang.mjs";
@@ -61,7 +61,7 @@ function start() {
   const saved = store.get(PROGRESS), last = store.get(LAST);
   const resumable = saved?.order?.every((id) => byQuestion.has(id)) && Object.keys(saved.answers).length > 0;
   home ??= makeHome({ el, load, nodes, edges, dimensions, axisBar });
-  show(el("div", {}, el("div", { className: "start" },
+  show(el("div", {}, el("div", { className: "shi", ariaHidden: "true" }), el("div", { className: "start" },
     el("h1", {}, tx`你的审美最像谁？`),
     el("p", {}, tx`对一些说法表示同意或不同意，再比较几组画，就能看到你接近哪些流派和艺术家、认同什么主张，以及适合住在哪座城市。不需要懂艺术史。`),
     el("div", { className: "lengths" }, LENGTHS.map(([per, note]) => el("button", { onclick: () => begin(per) }, el("b", {}, tx`${per * dimensions.length} 题`), el("span", {}, note)))),
@@ -368,7 +368,7 @@ function sharePicture(canvas, title, alt) {
     const view = {
       name: tx`分享图片`, label: tx`只在你的设备上生成`,
       body: () => [el("p", { className: "small" }, canShare ? tx`点下面的按钮，或长按图片保存。` : tx`点下面的按钮保存。`),
-        el("img", { className: "share", src: url, width: 1080, height: 1440, alt })],
+        el("img", { className: "share", src: url, width: 1200, height: 1600, alt })],
       end: () => [canShare && el("button", { onclick: () => navigator.share({ files: [file] }).catch(() => {}) }, tx`分享`), el("a", { href: url, download: name }, tx`保存图片`)],
     };
     // 面板已经开着时叠在上面，可以返回上一层
@@ -376,20 +376,19 @@ function sharePicture(canvas, title, alt) {
     sheet.addEventListener("close", () => setTimeout(() => URL.revokeObjectURL(url), 1000), { once: true });
   }, "image/png");
 }
-const openShare = async ({ mine, best, facts, user, closest }) => (await logoReady, sharePicture(drawShare({ mine, best, user, dimensions, movements, closest, quadrants: QUADRANT, facts: facts.map(([k, x]) => [k, x.name]) }), tx`我的审美-${best.name}`, tx`审美结果：最接近${best.name}`));
+const openShare = ({ mine, best, facts, user, closest }) => {
+  const named = (type) => facts.map(([, x]) => byId.get(x.id)).find((n) => n.type === type)?.name;
+  sharePicture(drawShare({ mine, best, user, dimensions, similarity: closest[0].similarity, artist: named("artist"), city: named("city") }), tx`我的审美-${best.name}`, tx`审美结果：最接近${best.name}`);
+};
 /** 图片是发给别人看的，所以没填名字的自己写成“我” */
-async function shareCompare(people) {
-  await logoReady;
+function shareCompare(people) {
   const named = people.map((p) => ({ ...p, name: called(p, people, tx`我`) })), ranked = pairs(people, ids), two = people.length === 2, top = ranked[0], gaps = spreads(people, dimensions);
-  const near = shared(people, movements.filter((m) => !people.some((p) => p.id === m.id)), ids, ranked.length > 3 ? 1 : 3).map((m) => [m.name, m.similarity]);
-  const rows = two ? [[tx`分方面的相似度`, ASPECTS.map((a) => [tx`${ASPECT[a]}上`, Math.round(similarity(people[0].vector, people[1].vector, idsOf(a)))])], [tx`都接近的流派`, near]]
-    : [[tx`两两相似度`, ranked.map((x) => [tx`${named[x.a].name}、${named[x.b].name}`, x.similarity])], [tx`都接近的流派`, near]];
   const names = (list) => list.map((x) => x.d.name).join(tx`、`);
   const canvas = drawCompare({
-    people: named.map((p) => ({ name: p.name, vector: p.vector, color: p.hex, nearest: nearestOf(p, true) })),
-    label: two ? tx`审美相似度` : tx`${people.length} 个人的审美对比，最像的是`, headline: two ? `${top.similarity}%` : tx`${named[top.a].name}和${named[top.b].name}`, word: two ? verdict(top.exact) : "",
+    people: named.map((p) => ({ name: p.name, vector: p.vector, color: p.hex, nearest: nearestOf(p, true), title: p.id ? p.name : match(p.vector, movements, ids, 1)[0]?.name ?? tx`均衡` })),
+    similarity: top.similarity, word: two ? verdict(top.exact) : tx`最像的是${named[top.a].name}和${named[top.b].name}`,
     note: tx`最像的地方：${names(gaps.slice(0, 3))}。差别最大：${names(gaps.slice(-2).reverse())}。`,
-    dimensions, movements, quadrants: QUADRANT, rows, source: people.some((p) => p.id) && tx`艺术家和流派的数值是编辑判断，不是本人表态`,
+    dimensions, source: people.some((p) => p.id) && tx`艺术家和流派的数值是编辑判断，不是本人表态`,
   });
   const title = joined(named.map((p) => p.name));
   sharePicture(canvas, tx`审美对比-${title}`, two ? tx`${title}的审美相似度 ${top.similarity}%` : tx`${title}的审美对比`);

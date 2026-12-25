@@ -1,16 +1,14 @@
-import { ASPECTS, COMPASS, compass, lean } from "../lib/quiz.mjs";
-import { SHAPES, part, stack } from "../lib/compare.mjs";
+import { ASPECTS, similarity } from "../lib/quiz.mjs";
+import { SHAPES } from "../lib/compare.mjs";
 import { english, tx } from "../lib/lang.mjs";
 
 // 分享图片：在浏览器里用画布画好，不上传。3:4 竖图，适合手机保存和发到社交平台
-const W = 1080, H = 1440, M = 72;
+const W = 1200, H = 1600, M = 72;
 // 颜色和 quiz/style.css 一致；画布读不到样式表，改一处要改两处
-const PAPER = "#f8f7f3", INK = "#22211e", SOFT = "#6a675f", LINE = "#dedacf", EDGE = "#a39d8f", SEAL = "#a8322a", FONT = (english ? 'Baskerville, "Palatino Linotype", Palatino, Georgia, ' : "") + '"Songti SC", "Source Han Serif SC", "Noto Serif CJK SC", STSong, SimSun, serif';
-const COLOR = { structure: "#2874ab", atmosphere: "#a85420", idea: "#5b3d88" };
-// 字标是单独的图，画之前要先等 logoReady
-const LOGO = Object.assign(new Image(), { src: new URL("../assets/logo.svg", import.meta.url).href });
-export const logoReady = LOGO.decode().catch(() => {});
-const TINT = { "01": COLOR.idea, "11": COLOR.atmosphere, "00": COLOR.structure, "10": "#4f9d70" };
+const PAPER = "#f8f7f3", INK = "#22211e", SOFT = "#6a675f", FONT = (english ? 'Baskerville, "Palatino Linotype", Palatino, Georgia, ' : "") + '"Songti SC", "Source Han Serif SC", "Noto Serif CJK SC", STSong, SimSun, serif';
+// 网址和它的二维码：29 行，每行一个十六进制数。换网址要重新生成
+const SITE = "someone-tokki.github.io/12art";
+const QR = "1fcb267f 1057e641 174e725d 174f345d 175def5d 104a7b41 1fd5557f cee00 15475b12 1e991dc9 74f90b7 16b30842 8650bcb 132681c9 14c644bb 68fe8da b624bcb 5bb4dcd 137b80e3 d271d1a 11e63bf0 158b17 1fc64f5b 104ed91b 175b7df3 1748d2b7 1752cb39 10446952 1fd77bdb".split(" ").map((row) => parseInt(row, 16).toString(2).padStart(29, "0"));
 
 /** 一张空白的纸，和几样常用的画法 */
 function paper() {
@@ -23,122 +21,131 @@ function paper() {
     c.fillStyle = color; c.textAlign = align; c.fillText(value, x, y);
     return c.measureText(value).width;
   };
-  const rule = (y) => { c.fillStyle = LINE; c.fillRect(M, y, W - 2 * M, 2); };
-  // 描一圈底色，压在线和点上也看得清
-  const halo = (value, x, y, align, size = 20, bold = false, color = INK) => { font(size, bold); c.textAlign = align; c.lineWidth = 6; c.lineJoin = "round"; c.strokeStyle = PAPER; c.strokeText(value, x, y); c.fillStyle = color; c.fillText(value, x, y); };
-  const wide = (value, size, bold) => { font(size, bold); return c.measureText(value).width; };
-  // 右下角的字标。right、base 是右边缘和字的底线
-  const logo = (right, base) => { if (LOGO.naturalWidth) { const h = 54, w = h * LOGO.naturalWidth / LOGO.naturalHeight; c.drawImage(LOGO, right - w, base - h * .82, w, h); } };
+  // 最下面：左边网址，右边二维码。二维码指向首页，不带结果。返回左边还剩多宽
+  const foot = (note) => {
+    const n = 5, size = n * QR.length, x = W - M - size, y = H - M - size;
+    c.fillStyle = INK; QR.forEach((row, j) => [...row].forEach((on, i) => { if (on === "1") c.fillRect(x + i * n, y + j * n, n, n); }));
+    text(SITE, M, H - M, { size: 28, color: SOFT });
+    if (note) text(note, M, H - M - 44, { size: 20, color: SOFT, max: x - M - 40 });
+    return x - M - 40;
+  };
   c.textBaseline = "alphabetic"; c.fillStyle = PAPER; c.fillRect(0, 0, W, H);
-  return { canvas, c, text, rule, halo, wide, logo };
+  return { canvas, c, text, foot };
 }
-// 10 条轴排成两列。先按方面排，颜色才会连在一起
-const GAP = 64, WIDTH = (W - 2 * M - GAP) / 2;
-const grid = (dimensions, draw) => { const list = ASPECTS.flatMap((a) => dimensions.filter((d) => d.aspect === a)), half = Math.ceil(list.length / 2); list.forEach((d, i) => draw(d, M + Math.floor(i / half) * (WIDTH + GAP), 486 + (i % half) * 99)); };
-// 四象限的底图：左上角 X, Y，边长 S
-const S = 350, X = M, Y = 1000, px = (v) => X + (v / 100) * S, py = (v) => Y + S - (v / 100) * S;
-function quadrants({ c, text, halo }, data) {
-  for (const [key, color] of Object.entries(TINT)) {
-    const [a, b] = key.split("").map(Number);
-    c.globalAlpha = 0.09; c.fillStyle = color; c.fillRect(X + (a * S) / 2, Y + ((1 - b) * S) / 2, S / 2, S / 2); c.globalAlpha = 1;
-    text(data.quadrants[key], a ? X + S - 10 : X + 10, b ? Y + 28 : Y + S - 12, { size: 18, color: SOFT, align: a ? "right" : "left" });
+
+/** 把名字排进 w × h 的框里，字尽量大。中文按字换行，外文按词，人名里的“·”处换行 */
+function fit(c, name, w, h) {
+  const han = /\p{Script=Han}/u.test(name), glue = han ? "" : " ", tight = han ? 1.04 : 0.9;
+  const units = !han ? name.split(/\s+/) : name.includes("·") ? name.split("·") : [...name];
+  c.font = `900 100px ${FONT}`;
+  const wide = (list) => c.measureText(list.join(glue)).width;
+  let best = { size: 0 };
+  const split = (rest, lines) => {
+    if (!rest.length) { const width = Math.max(...lines.map(wide)), size = Math.min(430, (w / width) * 100, h / lines.length / tight); if (size > best.size + 0.01 || (size > best.size - 0.01 && lines.length === best.lines.length && width < best.width)) best = { size, width, lines: lines.map((l) => l.join(glue)), step: size * tight }; return; }
+    if (lines.length < 3) for (let k = rest.length; k; k--) split(rest.slice(k), [...lines, rest.slice(0, k)]);
+  };
+  split(units, []);
+  return best;
+}
+/** 网点：在 x, y, w, h 里按 ink(x, y)（0–1，墨的浓淡）铺圆点，angle 是网线的角度 */
+function dots(c, [x0, y0, w, h], ink, { color, angle, grid = 9.8 }) {
+  const a = (angle * Math.PI) / 180, cos = Math.cos(a), sin = Math.sin(a), n = Math.ceil(Math.hypot(w, h) / grid / 1.7) + 1;
+  c.fillStyle = color; c.beginPath();
+  for (let j = -n; j <= n; j++) for (let i = -n; i <= n; i++) {
+    const u = (i + (j & 1) / 2) * grid, v = j * grid * 0.866, x = x0 + w / 2 + u * cos - v * sin, y = y0 + h / 2 + u * sin + v * cos;
+    if (x < x0 - grid || y < y0 - grid || x > x0 + w + grid || y > y0 + h + grid) continue;
+    const r = Math.sqrt(ink(x, y)) * grid * 0.6;
+    if (r > grid * 0.12) { c.moveTo(x + r, y); c.arc(x, y, r, 0, 7); }
   }
-  c.fillStyle = INK; c.fillRect(X, Y + S / 2 - .75, S, 1.5); c.fillRect(X + S / 2 - .75, Y, 1.5, S);
-  c.globalAlpha = 0.25; for (const m of data.movements) { const p = compass(m.vector); c.beginPath(); c.arc(px(p.x), py(p.y), 3, 0, 7); c.fill(); } c.globalAlpha = 1;
-  text(COMPASS.y.right, X + S / 2, Y - 10, { size: 22, align: "center" }); text(COMPASS.y.left, X + S / 2, Y + S + 28, { size: 22, align: "center" });
-  halo(COMPASS.x.left, X + 8, Y + S / 2 - 9, "left"); halo(COMPASS.x.right, X + S - 8, Y + S / 2 - 9, "right");
+  c.fill();
+}
+
+/** OKLCH 换成 sRGB 十六进制，超出色域就降饱和度 */
+function ink(l, chroma, hue) {
+  const a = Math.cos((hue * Math.PI) / 180), b = Math.sin((hue * Math.PI) / 180);
+  for (let k = chroma; ; k -= 0.004) {
+    const [L, M1, S] = [l + (0.3963377774 * a + 0.2158037573 * b) * k, l - (0.1055613458 * a + 0.0638541728 * b) * k, l - (0.0894841775 * a + 1.291485548 * b) * k].map((v) => v ** 3);
+    const rgb = [4.0767416621 * L - 3.3077115913 * M1 + 0.2309699292 * S, -1.2684380046 * L + 2.6097574011 * M1 - 0.3413193965 * S, -0.0041960863 * L - 0.7034186147 * M1 + 1.707614701 * S];
+    if (k <= 0 || rgb.every((v) => v >= 0 && v <= 1)) return `#${rgb.map((v) => Math.round(255 * (v <= 0.0031308 ? 12.92 * v : 1.055 * v ** (1 / 2.4) - 0.055)).toString(16).padStart(2, "0")).join("")}`;
+  }
+}
+// 八种颜料围成一圈：石绿、青碧、石青、黛紫、胭脂、朱、赭、土黄。每种是 [明度, 鲜艳程度, 色相]
+const PIGMENTS = [[0.54, 0.105, 160], [0.48, 0.085, 208], [0.5, 0.115, 250], [0.42, 0.13, 300], [0.46, 0.14, 365], [0.54, 0.155, 394], [0.52, 0.125, 412], [0.625, 0.12, 438]];
+/**
+ * 十条色带的颜色，从得分算出来，得分相近颜色也相近。冷热和传统定主色落在颜料圈的哪里：
+ * 热偏朱赭，冷偏青，革新偏紫和胭脂，传承偏石绿和土黄。色彩定鲜艳程度，繁简定用两种、三种还是四种颜色
+ */
+export function palette(user) {
+  const s = (id) => user[id] / 100, heat = s("mood") * 0.5 + s("color") * 0.35 + s("detail") * 0.15 - 0.5, fresh = (s("tradition") - 0.5) * 0.8, vivid = 0.4 + 0.7 * s("color");
+  const main = 5.4 - (Math.atan2(fresh, heat) / Math.PI) * 4, detail = user.detail;
+  const pick = (at) => {
+    const n = ((at % 8) + 8) % 8, i = Math.floor(n), f = n - i, k = f * f * (3 - 2 * f), a = PIGMENTS[i], b = PIGMENTS[(i + 1) % 8], hue = b[2] < a[2] ? b[2] + 360 : b[2];
+    return ink(a[0] + (b[0] - a[0]) * k, (a[1] + (b[1] - a[1]) * k) * vivid, a[2] + (hue - a[2]) * k);
+  };
+  if (detail < 30) { const [a, b] = [pick(main), pick(main + 0.9)]; return [a, a, a, a, a, a, b, b, b, b]; }
+  const gap = detail > 85 ? 1.35 : 1.1 + ((detail - 30) / 55) * 1.2, [a, b, c, d] = [pick(main - gap), pick(main), pick(main + gap), pick(main + 2 * gap)];
+  return detail > 85 ? [a, a, a, b, b, b, c, c, d, d] : [a, a, a, b, b, b, c, c, c, c];
 }
 
 /**
- * data: { mine, best, similarity, facts: [[标题, 名字]], user, dimensions, movements, closest: [{ name, similarity }], quadrants, aspects }
+ * 个人图：上面是十条色带，下面是结果。
+ * data: { mine, best, similarity, artist, city, user, dimensions }
  */
 export function drawShare(data) {
-  const page = paper(), { canvas, c, text, rule, halo, logo } = page;
-
-  // 标题
-  text(data.mine ? tx`我的审美最接近` : tx`这份审美最接近`, M, 112, { size: 32, color: SOFT });
-  text(data.best.name, M - 4, 236, { size: 108, bold: true, max: W - 2 * M, min: 56 });
-  text(data.best.fit, M, 300, { size: 32, max: W - 2 * M, min: 24 });
-  rule(338);
-  const col = (W - 2 * M) / data.facts.length;
-  data.facts.forEach(([title, name], i) => { text(title, M + i * col, 382, { size: 24, color: SOFT }); text(name, M + i * col, 424, { size: 34, bold: true, max: col - 24, min: 22 }); });
-
-  grid(data.dimensions, (d, x, y) => {
-    const width = WIDTH, value = data.user[d.id], { side, percent } = lean(value), even = side === "balanced", color = even ? "#746f64" : COLOR[d.aspect];
-    text(d.name, x, y, { size: 26, bold: true });
-    text(even ? tx`均衡` : `${percent}% ${d[side]}`, x + width, y, { size: 24, bold: !even, color: even ? SOFT : color, align: "right" });
-    c.fillStyle = LINE; c.fillRect(x, y + 19, width, 2);
-    const at = x + (value / 100) * width, middle = x + width / 2;
-    c.fillStyle = color; c.fillRect(Math.min(at, middle), y + 17, Math.abs(at - middle), 6);
-    c.fillStyle = EDGE; c.fillRect(middle - 1, y + 10, 2, 20);
-    c.beginPath(); c.arc(at, y + 20, 10, 0, 7); c.fillStyle = PAPER; c.fill(); c.lineWidth = 5; c.strokeStyle = color; c.stroke();
-    text(d.left, x, y + 50, { size: 20, color: side === "left" ? INK : SOFT, bold: side === "left" });
-    text(d.right, x + width, y + 50, { size: 20, color: side === "right" ? INK : SOFT, bold: side === "right", align: "right" });
+  const { canvas, c, text, foot } = paper(), tall = 112, colors = palette(data.user);
+  // 每条轴一条，墨聚在得分的位置，倾向越强越集中
+  ASPECTS.flatMap((a) => data.dimensions.filter((d) => d.aspect === a)).forEach((d, i) => {
+    const value = data.user[d.id], y = i * tall, at = (value / 100) * W, spread = (0.34 - 0.004 * Math.abs(value - 50)) * W;
+    c.save(); c.beginPath(); c.rect(0, y, W, tall - 4); c.clip();
+    dots(c, [0, y, W, tall], (x) => 0.05 + 0.95 * Math.exp(-0.8 * ((x - at) / spread) ** 2), { color: colors[i], angle: { structure: 15, atmosphere: 75, idea: 45 }[d.aspect] });
+    c.restore();
   });
-
-  const me = compass(data.user);
-  quadrants(page, data);
-  c.beginPath(); c.arc(px(me.x), py(me.y), 11, 0, 7); c.fillStyle = SEAL; c.fill(); c.lineWidth = 3; c.strokeStyle = PAPER; c.stroke();
-  halo(data.mine ? tx`我` : tx`这里`, Math.max(X + 28, Math.min(X + S - 28, px(me.x))), py(me.y) + (me.y > 88 ? 42 : -22), "center", 24, true, SEAL);
-
-  // 右侧：象限名和最接近的流派
-  const R = X + S + 72, room = W - M - R;
-  text(tx`所在象限`, R, Y + 16, { size: 24, color: SOFT });
-  text(data.quadrants[`${me.x < 50 ? 0 : 1}${me.y < 50 ? 0 : 1}`], R, Y + 70, { size: 48, bold: true, max: room });
-  text(tx`最像的流派`, R, Y + 130, { size: 24, color: SOFT });
-  data.closest.slice(0, 5).forEach((m, i) => { const y = Y + 172 + i * 44; text(m.name, R, y, { size: 30, bold: i === 0, max: room - 90, min: 22 }); text(`${m.similarity}%`, W - M, y, { size: 28, color: SOFT, align: "right" }); });
-
-  logo(W - M, H - 32);
+  const { artist, city } = data, side = foot();
+  text(data.mine ? tx`我的审美最接近` : tx`这份审美最接近`, M, 1186, { size: 28, color: SOFT });
+  text(tx`相似度 ${data.similarity}%`, W - M, 1186, { size: 28, color: SOFT, align: "right" });
+  text(data.best.name, M - 4, 1290, { size: 96, bold: true, max: W - 2 * M, min: 40 });
+  text(data.best.fit, M, 1356, { size: 34, max: W - 2 * M, min: 24 });
+  if (artist || city) text(artist && city ? tx`最像${artist}，适合住在${city}。` : artist ? tx`最像${artist}。` : tx`适合住在${city}。`, M, 1410, { size: 28, color: SOFT, max: side, min: 20 });
   return canvas;
 }
 
+/** 一块印版：把排好的字画成遮罩，blur 是模糊程度。用阴影来模糊，因为 Safari 的画布没有 filter */
+function plate({ size, lines, step }, x, y, blur, area) {
+  const c = Object.assign(document.createElement("canvas"), { width: W, height: area }).getContext("2d", { willReadFrequently: true });
+  c.font = `900 ${size}px ${FONT}`; c.shadowColor = "#000"; c.shadowBlur = blur * 2; c.shadowOffsetX = 4000;
+  lines.forEach((line, i) => c.fillText(line, x - 4000, y + size * 0.86 + i * step));
+  const { data } = c.getImageData(0, 0, W, area);
+  return (px, py) => (px < 0 || py < 0 || px >= W || py >= area ? 0 : data[((py | 0) * W + (px | 0)) * 4 + 3] / 255);
+}
+
 /**
- * 对比图，2–4 人。
- * data: { people: [{ name, vector, color, nearest }], headline, word, note, dimensions, movements, quadrants, rows: [[标题, [[名字, 数值]]]], source }
+ * 对比图，2–4 人：各自最像的流派（艺术家用本人名字）用自己的颜色叠印在一起，和第一个人越不像，印得越虚。
+ * data: { people: [{ name, vector, color, nearest, title }], similarity, word, note, dimensions, source }
  */
 export function drawCompare(data) {
-  const page = paper(), { canvas, c, text, rule, halo, wide, logo } = page, { people } = data;
-  const mark = (i, x, y, scale = 1) => { const p = new Path2D(SHAPES[i]); c.save(); c.translate(x, y); c.scale(scale, scale); c.lineWidth = 5; c.lineJoin = "round"; c.strokeStyle = PAPER; c.stroke(p); c.fillStyle = people[i].color; c.fill(p); c.restore(); };
-
-  // 标题：两个人写相似度，更多人写谁和谁最像
-  text(data.label, M, 112, { size: 32, color: SOFT });
-  const used = text(data.headline, M - 4, 236, { size: 108, bold: true, max: W - 2 * M - (data.word ? wide(data.word, 40) + 28 : 0), min: 44 });
-  if (data.word) text(data.word, M + used + 24, 236, { size: 40 });
-  text(data.note, M, 300, { size: 30, max: W - 2 * M, min: 22 });
-  rule(338);
-  const col = (W - 2 * M) / people.length;
-  people.forEach((p, i) => { mark(i, M + i * col + 11, 374, 1.1); text(p.name, M + i * col + 34, 384, { size: 32, bold: true, max: col - 54, min: 20 }); text(p.nearest, M + i * col, 424, { size: 23, color: SOFT, max: col - 20, min: 17 }); });
-
-  grid(data.dimensions, (d, x, y) => {
-    const values = people.map((p) => p.vector[d.id]), low = Math.min(...values), high = Math.max(...values), gap = Math.round(high - low), rows = stack(values, 5), most = 2 * Math.max(...rows) + 1;
-    const step = most > 1 ? Math.min(19, 36 / (most - 1)) : 0, at = (v) => x + (v / 100) * WIDTH;
-    text(d.name, x, y, { size: 26, bold: true });
-    text(gap < 6 ? tx`几乎一样` : tx`${people.length > 2 ? tx`最多` : ""}相差 ${gap}`, x + WIDTH, y, { size: 22, color: gap < 25 ? SOFT : INK, bold: gap >= 25, align: "right" });
-    c.fillStyle = LINE; c.fillRect(x, y + 23, WIDTH, 2);
-    c.fillStyle = EDGE; c.fillRect(at(low), y + 22, at(high) - at(low), 4); c.fillRect(x + WIDTH / 2 - 1, y + 14, 2, 20);
-    text(d.left, x, y + 54, { size: 20, color: SOFT }); text(d.right, x + WIDTH, y + 54, { size: 20, color: SOFT, align: "right" });
-    values.forEach((v, i) => mark(i, at(v), y + 24 + rows[i] * step));
-  });
-
-  quadrants(page, data);
-  const spots = part(people.map((p) => { const at = compass(p.vector); return [px(at.x), py(at.y)]; }), 22), taken = spots.map(([x, y]) => [x - 12, y - 12, x + 12, y + 12]);
-  spots.forEach(([x, y], i) => mark(i, x, y, 1.1));
+  const { canvas, c, text, foot } = paper(), { people } = data, ids = data.dimensions.map((d) => d.id), n = people.length;
+  // 从上到下排开，相邻两块至少压住四分之一；排不满就整体居中
+  const area = 980, room = area - 110, [tall, shift] = { 2: [760, 190], 3: [440, 110], 4: [330, 70] }[n];
+  const blocks = people.map((p) => { const b = fit(c, p.title, W - 2 * M - shift * (n - 1), tall); return { ...b, high: b.step * b.lines.length }; });
+  const last = room - blocks[n - 1].high, tops = [0];
+  blocks.slice(1).forEach((b, i) => tops.push(Math.min((last * (i + 1)) / (n - 1), tops[i] + blocks[i].high - 0.25 * Math.min(blocks[i].step, b.step))));
+  const top = 56 + Math.max(0, (last - tops[n - 1]) / 2);
+  c.globalCompositeOperation = "multiply";
   people.forEach((p, i) => {
-    const [x, y] = spots[i], name = [...p.name].length > (english ? 12 : 6) ? `${[...p.name].slice(0, english ? 11 : 5).join("")}…` : p.name, w = wide(name, 22, true);
-    const place = [[x, y + 36], [x, y - 20], [x + w / 2 + 20, y + 8], [x - w / 2 - 20, y + 8], [x, y + 60], [x, y - 44]].find(([a, b]) => a - w / 2 > X && a + w / 2 < X + S && b - 20 > Y && b + 4 < Y + S && !taken.some((q) => a - w / 2 < q[2] && a + w / 2 > q[0] && b - 18 < q[3] && b + 4 > q[1]));
-    if (!place) return; // 上面的图例已经写了名字，挤不下就不写
-    taken.push([place[0] - w / 2, place[1] - 18, place[0] + w / 2, place[1] + 4]); halo(name, place[0], place[1], "center", 22, true);
+    const far = i ? 100 - similarity(people[0].vector, p.vector, ids) : 0;
+    dots(c, [0, 0, W, area], plate(blocks[i], M + shift * i, top + tops[i], 0.8 + Math.min(5.2, far * 0.1), area), { color: p.color, angle: [15, 75, 45, 0][i], grid: 6.4 });
   });
+  c.globalCompositeOperation = "source-over";
 
-  // 右侧：几组排名
-  const R = X + S + 72, room = W - M - R;
-  let y = Y + 16;
-  for (const [title, list] of data.rows) {
-    text(title, R, y, { size: 24, color: SOFT }); y += 42;
-    for (const [name, value] of list) { text(name, R, y, { size: 28, bold: true, max: room - 90, min: 20 }); text(`${value}%`, W - M, y, { size: 28, color: SOFT, align: "right" }); y += 40; }
-    y += 16;
-  }
-  if (data.source) text(data.source, M, H - 28, { size: 20, color: SOFT, max: 640 });
-  logo(W - M, H - 28);
+  c.font = `600 200px Baskerville, ${FONT}`; c.fillStyle = INK; c.textAlign = "left";
+  const value = `${data.similarity}%`, used = c.measureText(value).width; c.fillText(value, M - 6, 1140);
+  text(data.word, M + used + 32, 1140, { size: 46, bold: true, max: W - 2 * M - used - 32, min: 24 });
+  const col = (W - 2 * M) / n;
+  people.forEach((p, i) => {
+    const x = M + i * col; c.save(); c.translate(x + 12, 1215); c.scale(1.2, 1.2); c.fillStyle = p.color; c.fill(new Path2D(SHAPES[i])); c.restore();
+    text(p.name, x + 38, 1226, { size: 34, bold: true, max: col - 58, min: 20 }); text(p.nearest, x, 1270, { size: 25, color: SOFT, max: col - 20, min: 19 });
+  });
+  text(data.note, M, 1346, { size: 30, max: W - 2 * M, min: 22 });
+  foot(data.source);
   return canvas;
 }

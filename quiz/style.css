@@ -19,13 +19,13 @@ ol, ul { padding: 0; list-style: none; }
 header { display: flex; justify-content: space-between; align-items: center; padding: 16px 24px; }
 header nav { display: flex; gap: 20px; }
 .lang { padding: 0; border: 0; background: none; text-decoration: underline; text-underline-offset: 4px; }
-/* 字标“拾贰art”。当蒙版用，颜色跟着文字；图谱页另有一份 */
-.brand { flex: none; display: block; }
-.brand::before { content: ""; display: block; height: 36px; aspect-ratio: 319 / 98; background: currentColor; -webkit-mask: url(../assets/logo-small.svg) center / contain no-repeat; mask: url(../assets/logo-small.svg) center / contain no-repeat; }
+.brand { flex: none; font: 600 21px/1.4 Baskerville, "Palatino Linotype", Palatino, Georgia, serif; text-decoration: none; }
 main { max-width: 960px; margin: 0 auto; padding: 0 24px 96px; }
 .wait { padding: 20vh 0; text-align: center; color: var(--soft); }
 
 /* 开始 */
+/* 大“拾”只在首页出现一次，右边裁掉一截。当蒙版用，颜色跟着文字 */
+.shi { position: absolute; z-index: -1; top: 76px; right: 0; width: min(700px, calc(100vw - max(24px, 50vw - 456px) - 420px)); height: 692px; background: currentColor; pointer-events: none; -webkit-mask: url(../assets/shi.svg) 0 0 / 780px no-repeat; mask: url(../assets/shi.svg) 0 0 / 780px no-repeat; }
 .start { max-width: 720px; padding-top: min(14vh, 120px); }
 .start h1 { font-size: clamp(30px, 5vw, 44px); letter-spacing: .02em; }
 .start > p { margin-top: 16px; font-size: 18px; color: var(--soft); max-width: 34em; }
@@ -33,9 +33,19 @@ main { max-width: 960px; margin: 0 auto; padding: 0 24px 96px; }
 .lengths button { padding: 18px 20px; border: 1px solid var(--line); border-radius: 2px; background: none; text-align: left; }
 .lengths button:hover { border-color: var(--ink); }
 .lengths b { display: block; font-size: 24px; font-weight: 600; white-space: nowrap; }
-.lengths span { color: var(--soft); font-size: 14px; }
+.lengths span { color: var(--soft); font-size: 14px; white-space: nowrap; }
 .again { display: flex; flex-wrap: wrap; gap: 8px 20px; margin-top: 24px; }
+@media (min-width: 900px) {
+  .start { max-width: 400px; min-height: 700px; }
+  .start .lengths { grid-template-columns: 1fr; gap: 8px; max-width: 360px; }
+  .start .lengths button { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 12px 18px; }
+}
 .link { padding: 6px 0; border: 0; background: none; text-decoration: underline; text-underline-offset: 4px; }
+
+@media (max-width: 899px) {
+  .shi { position: relative; z-index: 0; top: 0; width: auto; height: 232px; margin: 0 -24px 0 calc(100% - 210px); -webkit-mask-size: 260px; mask-size: 260px; }
+  .start { padding-top: 20px; }
+}
 
 /* 主页：开始按钮下面的几段 */
 .home section { padding-top: 88px; }
@@ -266,6 +276,7 @@ details .adding { margin-top: 12px; }
 @media (max-width: 760px) {
   header { padding: 12px 16px; }
   main { padding: 0 16px 64px; }
+  .shi { margin-right: -16px; }
   .lengths { grid-template-columns: 1fr; gap: 8px; }
   .lengths button { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 14px 16px; }
   .axes, .plane, .two { grid-template-columns: 1fr; }
