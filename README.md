@@ -28,6 +28,10 @@
 
 <img src="docs/report.jpg" alt="测评报告：最接近的流派和十条审美轴" width="860">
 
+分享图片的十条色带就是十条审美轴，颜色从得分里算，每个人的都不一样：
+
+<img src="docs/share.jpg" alt="个人分享图：十条网点色带和结果" width="420"> <img src="docs/compare.jpg" alt="对比图：两个名字叠印，下面是相似度" width="420">
+
 ### 十条轴
 
 | 方面 | 轴 | 一端 | 另一端 |
