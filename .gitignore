@@ -1,0 +1,10 @@
+.DS_Store
+.claude/
+_site/
+keys.txt
+
+# 只留在本地的工作说明
+/AGENTS.md
+/CLAUDE.md
+/数据来源清单.md
+/测评网站设计.md

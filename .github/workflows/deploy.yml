@@ -1,0 +1,47 @@
+# 检查数据，通过后发布到 GitHub Pages。推送到 main、手动运行，或被别的工作流调用时执行。
+name: 发布网站
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+  workflow_call:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment:
+      name: github-pages
+      url: ${{ steps.pages.outputs.page_url }}
+    steps:
+      # 被调用时，main 上可能已经有更新的提交，所以总是取最新的
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - name: 检查数据
+        run: node scripts/check.mjs
+      # 只发布网页用得到的文件。keyed.mjs 只给本机的 server.mjs 用
+      - name: 整理要发布的文件
+        run: |
+          mkdir _site
+          cp -R index.html assets quiz graph artist lib data _site/
+          rm _site/lib/keyed.mjs
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: _site
+      - uses: actions/deploy-pages@v5
+        id: pages

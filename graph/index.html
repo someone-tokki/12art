@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>艺术图谱</title>
+<link rel="icon" href="../assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="map" aria-label="艺术图谱，左右为时间，上下为地区。可用搜索框查找条目。"></canvas>
+<div id="ticks" aria-hidden="true"></div>
+
+<header>
+  <h1>艺术图谱</h1>
+  <a class="home" href="../">测评</a>
+  <div class="search">
+    <input id="search" type="search" placeholder="搜索艺术家、流派、主张、城市" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="hits" aria-label="搜索">
+    <ul id="hits" role="listbox" hidden></ul>
+  </div>
+</header>
+
+<div class="dock">
+<div class="tools"><button id="flows" aria-pressed="false">流派发展线</button>
+<label class="job">兼任 <select id="job"><option value="">不限职业</option></select></label></div>
+<div class="legend" id="legend" role="group" aria-label="按地区筛选"></div>
+</div>
+
+<div class="zoom">
+  <button id="in" aria-label="放大">+</button>
+  <button id="out" aria-label="缩小">−</button>
+  <button id="fit">全图</button>
+</div>
+
+<div id="tip" hidden></div>
+<aside id="panel" hidden aria-label="详情" tabindex="-1"></aside>
+<script type="module" src="app.js"></script>
+</body>
+</html>
