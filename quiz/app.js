@@ -4,7 +4,7 @@ import { findEntries, saveExtra, toNode, withExtra } from "../lib/cloud.mjs";
 import { elsewhere, nearest, plain, spellings } from "../lib/search.mjs";
 import { picture } from "../lib/picture.mjs";
 import { MOST, NAME, SHAPES, decodePeople, divides, encodePeople, keyOf, pairs, part, readLink, shared, spreads, stack, tidy, verdict } from "../lib/compare.mjs";
-import { drawCompare, drawShare } from "./share.js";
+import { drawCompare, drawShare, logoReady } from "./share.js";
 import { makeVisits } from "./visit.js";
 import { makeHome } from "./home.js";
 import { cap, clue, english, localize, localizeNode, localizeQuiz, other, tr, tx, TYPE } from "../lib/lang.mjs";
@@ -376,9 +376,10 @@ function sharePicture(canvas, title, alt) {
     sheet.addEventListener("close", () => setTimeout(() => URL.revokeObjectURL(url), 1000), { once: true });
   }, "image/png");
 }
-const openShare = ({ mine, best, facts, user, closest }) => sharePicture(drawShare({ mine, best, user, dimensions, movements, closest, quadrants: QUADRANT, facts: facts.map(([k, x]) => [k, x.name]) }), tx`我的审美-${best.name}`, tx`审美结果：最接近${best.name}`);
+const openShare = async ({ mine, best, facts, user, closest }) => (await logoReady, sharePicture(drawShare({ mine, best, user, dimensions, movements, closest, quadrants: QUADRANT, facts: facts.map(([k, x]) => [k, x.name]) }), tx`我的审美-${best.name}`, tx`审美结果：最接近${best.name}`));
 /** 图片是发给别人看的，所以没填名字的自己写成“我” */
-function shareCompare(people) {
+async function shareCompare(people) {
+  await logoReady;
   const named = people.map((p) => ({ ...p, name: called(p, people, tx`我`) })), ranked = pairs(people, ids), two = people.length === 2, top = ranked[0], gaps = spreads(people, dimensions);
   const near = shared(people, movements.filter((m) => !people.some((p) => p.id === m.id)), ids, ranked.length > 3 ? 1 : 3).map((m) => [m.name, m.similarity]);
   const rows = two ? [[tx`分方面的相似度`, ASPECTS.map((a) => [tx`${ASPECT[a]}上`, Math.round(similarity(people[0].vector, people[1].vector, idsOf(a)))])], [tx`都接近的流派`, near]]

@@ -7,7 +7,9 @@ const W = 1080, H = 1440, M = 72;
 // 颜色和 quiz/style.css 一致；画布读不到样式表，改一处要改两处
 const PAPER = "#f8f7f3", INK = "#22211e", SOFT = "#6a675f", LINE = "#dedacf", EDGE = "#a39d8f", SEAL = "#a8322a", FONT = (english ? 'Baskerville, "Palatino Linotype", Palatino, Georgia, ' : "") + '"Songti SC", "Source Han Serif SC", "Noto Serif CJK SC", STSong, SimSun, serif';
 const COLOR = { structure: "#2874ab", atmosphere: "#a85420", idea: "#5b3d88" };
-const LOGO = "M2 10l9-7v39M20 12.5a10 10 0 0 1 20 0c0 9-19.5 17.5-20 28h22M73.5 18v24M83 18v24M83 28c1-6 5.5-9.5 12-9.5M104 6v28.5c0 4 2.5 6 6.5 6h4M98 19.5h16";
+// 字标是单独的图，画之前要先等 logoReady
+const LOGO = Object.assign(new Image(), { src: new URL("../assets/logo.svg", import.meta.url).href });
+export const logoReady = LOGO.decode().catch(() => {});
 const TINT = { "01": COLOR.idea, "11": COLOR.atmosphere, "00": COLOR.structure, "10": "#4f9d70" };
 
 /** 一张空白的纸，和几样常用的画法 */
@@ -25,11 +27,8 @@ function paper() {
   // 描一圈底色，压在线和点上也看得清
   const halo = (value, x, y, align, size = 20, bold = false, color = INK) => { font(size, bold); c.textAlign = align; c.lineWidth = 6; c.lineJoin = "round"; c.strokeStyle = PAPER; c.strokeText(value, x, y); c.fillStyle = color; c.fillText(value, x, y); };
   const wide = (value, size, bold) => { font(size, bold); return c.measureText(value).width; };
-  // 右下角的字标，路径和页面左上角的一样。right、base 是右边缘和字的底线
-  const logo = (right, base) => {
-    const s = 30 / 44; c.save(); c.translate(right - 114.5 * s, base - 42 * s); c.scale(s, s); c.lineWidth = 3; c.lineJoin = "miter"; c.lineCap = "butt";
-    c.strokeStyle = INK; c.stroke(new Path2D(LOGO)); c.beginPath(); c.arc(62, 30, 11, 0, 7); c.strokeStyle = SEAL; c.stroke(); c.restore();
-  };
+  // 右下角的字标。right、base 是右边缘和字的底线
+  const logo = (right, base) => { if (LOGO.naturalWidth) { const h = 54, w = h * LOGO.naturalWidth / LOGO.naturalHeight; c.drawImage(LOGO, right - w, base - h * .82, w, h); } };
   c.textBaseline = "alphabetic"; c.fillStyle = PAPER; c.fillRect(0, 0, W, H);
   return { canvas, c, text, rule, halo, wide, logo };
 }
