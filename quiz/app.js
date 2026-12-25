@@ -46,7 +46,7 @@ const LENGTHS = [[4, tx`约 5 分钟`], [6, tx`约 8 分钟，推荐`], [10, tx`
 const graphURL = (n) => `graph/#${encodeURIComponent(n.id)}`;
 // 报告里的条目：点开底部详情，不离开报告
 const entry = (n) => el("button", { className: "entry", ariaHasPopup: "dialog", onclick: () => openSheet(n) }, n.name);
-const show = (node, title = tx`艺术审美测评`) => { app.replaceChildren(node); document.title = title; scrollTo({ top: 0, behavior: "instant" }); };
+const show = (node, title = "12art") => { app.replaceChildren(node); document.title = title; scrollTo({ top: 0, behavior: "instant" }); };
 
 /* ---------- 结果网址：数值放在 # 后面，浏览器不会把它发给服务器 ---------- */
 const encode = (user) => "#r=" + ids.map((id) => Math.round(user[id])).join("-");
@@ -131,7 +131,7 @@ function ask(state) {
       : el("div", { className: "answers" }, buttons),
     el("nav", {},
       el("button", { className: "link", onclick: back, disabled: state.at === 0, hidden: state.at === 0 }, tx`上一题`),
-      el("button", { className: "link", onclick: () => { keys = null; start(); } }, tx`保存并退出`))), tx`第 ${state.at + 1} 题 · 艺术审美测评`);
+      el("button", { className: "link", onclick: () => { keys = null; start(); } }, tx`保存并退出`))), tx`第 ${state.at + 1} 题 · 12art`);
   title.focus({ preventScroll: true });
   keys = { answer: (i) => answer(choices[i][0]), back };
 }
@@ -265,7 +265,7 @@ function results(user) {
 
     compareSection(),
 
-    el("p", { className: "fine" }, tx`结果仅供参考。审美数值是编辑判断，不是艺术家本人的表态。`)), tx`${best.name} · 我的审美`);
+    el("p", { className: "fine" }, tx`结果仅供参考。审美数值是编辑判断，不是艺术家本人的表态。`)), tx`${best.name} · 我的审美 · 12art`);
 }
 /* ---------- 底部详情 ---------- */
 const sheet = el("dialog", { className: "sheet" });
@@ -558,7 +558,7 @@ function comparePage({ people: chosen, broken }, note = "") {
 
   if (!ready) return show(el("div", { className: "result" },
     el("section", { className: "hero" }, el("h1", {}, tx`和其他人对比`), el("p", { className: "lead" }, tx`选 2 到 ${MOST} 个人，看看哪里像、哪里不像。可以是你自己、朋友，也可以是艺术家或流派。`), warn),
-    picker("h2")), tx`对比 · 艺术审美测评`);
+    picker("h2")), tx`对比 · 12art`);
 
   const two = people.length === 2, ranked = pairs(people, ids), top = ranked[0], names = joined(people.map((p) => p.label)), gaps = spreads(people, dimensions);
   const [chart] = plane(people.map((p) => ({ ...p, name: p.label })));
@@ -597,7 +597,7 @@ function comparePage({ people: chosen, broken }, note = "") {
 
     el("section", {}, el("h2", {}, tx`适合一起住的城市`), rank(cities, (n) => tx`${n.country}。${n.note}。`), el("p", { className: "small" }, tx`只按审美匹配。`)),
 
-    el("p", { className: "fine" }, tx`结果仅供参考。审美数值是编辑判断，不是艺术家本人的表态。对比链接里有每个人的名字和得分。`)), tx`${names} · 审美对比`);
+    el("p", { className: "fine" }, tx`结果仅供参考。审美数值是编辑判断，不是艺术家本人的表态。对比链接里有每个人的名字和得分。`)), tx`${names} · 审美对比 · 12art`);
 }
 
 function hideSheet() {

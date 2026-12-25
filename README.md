@@ -2,9 +2,9 @@
 
 <a href="https://someone-tokki.github.io/12art/"><img src="docs/cover.png" alt="你的审美最像谁？" width="860"></a>
 
-# 艺术审美测评
+# 12art
 
-回答几十个问题，看看你的审美最接近哪个流派、哪些艺术家，适合住在哪座城市。
+一个艺术审美测评：回答几十个问题，看看你的审美最接近哪个流派、哪些艺术家，适合住在哪座城市。
 
 **[开始测评](https://someone-tokki.github.io/12art/)** ·
 [浏览艺术图谱](https://someone-tokki.github.io/12art/graph/) ·
@@ -13,7 +13,7 @@
 
 </div>
 
-> **In English:** answer 40 to 100 questions and see which art movements, artists and ideas your taste is closest to, and which city would suit you. The whole site can be switched to English: [take the quiz](https://someone-tokki.github.io/12art/?lang=en).
+> **In English:** 12art is an art taste quiz. Answer 40 to 100 questions and see which art movements, artists and ideas your taste is closest to, and which city would suit you. The whole site can be switched to English: [take the quiz](https://someone-tokki.github.io/12art/?lang=en).
 
 ## 测评
 

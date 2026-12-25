@@ -101,7 +101,7 @@ async function show() {
   const now = ++turn; let id = ""; try { id = decodeURIComponent(location.hash.slice(1)); } catch {}
   const n = byId.get(id);
   if (n?.type !== "artist") {
-    document.title = tx`没有找到这位艺术家`;
+    document.title = tx`没有找到这位艺术家 · 12art`;
     return void app.replaceChildren(el("div", { className: "person" }, el("h1", {}, tx`没有找到这位艺术家`), el("p", {}, tx`可以到图谱里搜索名字。`), el("div", { className: "actions" }, el("a", { className: "main", href: "../graph/" }, tx`打开艺术图谱`))));
   }
   let held = null, extra = [];
@@ -122,7 +122,7 @@ async function show() {
   // 本站收得再多也有限：给出别处的搜索入口，点了才会离开
   const q = encodeURIComponent(n.nameEn || n.name), zh = encodeURIComponent(english ? n.nameEn || n.name : n.name);
   const elsewhere = [[tx`谷歌艺术与文化`, `https://artsandculture.google.com/search?q=${q}`], ["WikiArt", `https://www.wikiart.org/en/Search/${q}`], ["Artsy", `https://www.artsy.net/search?term=${q}`], [tx`欧洲文化数据库 Europeana`, `https://www.europeana.eu/en/search?query=${q}`], [tx`维基共享资源`, `https://commons.wikimedia.org/w/index.php?search=${q}`], [tx`必应图片`, `https://www.bing.com/images/search?q=${zh}+${encodeURIComponent(tx`作品`)}`]];
-  document.title = tx`${n.name} · 艺术家`;
+  document.title = tx`${n.name} · 艺术家 · 12art`;
   const title = el("h1", { tabIndex: -1 }, n.name);
   app.replaceChildren(el("article", { className: "person" },
     title, el("p", {}, [other(n) !== n.name && other(n), n.who, years(n), n.also && tx`也是${(n.jobs ?? n.also).join(tx`、`)}`].filter(Boolean).join(" · ")),
@@ -140,5 +140,5 @@ async function show() {
 }
 addEventListener("hashchange", () => { if (viewer.open) viewer.close(); show(); });
 // 从测评报告过来时，可以直接回到那份报告
-try { const report = sessionStorage.getItem("art-quiz-report"); if (/^#(r|vs)=/.test(report)) Object.assign(document.querySelector(".home"), { href: `../${report}`, textContent: report.startsWith("#vs") ? tx`返回对比` : tx`返回报告` }); } catch {}
+try { const report = sessionStorage.getItem("art-quiz-report"); if (/^#(r|vs)=/.test(report)) Object.assign(document.querySelector(".back"), { hidden: false, href: `../${report}`, textContent: report.startsWith("#vs") ? tx`返回对比` : tx`返回报告` }); } catch {}
 show();

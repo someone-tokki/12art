@@ -7,6 +7,7 @@ const W = 1080, H = 1440, M = 72;
 // 颜色和 quiz/style.css 一致；画布读不到样式表，改一处要改两处
 const PAPER = "#f8f7f3", INK = "#22211e", SOFT = "#6a675f", LINE = "#dedacf", EDGE = "#a39d8f", SEAL = "#a8322a", FONT = (english ? 'Baskerville, "Palatino Linotype", Palatino, Georgia, ' : "") + '"Songti SC", "Source Han Serif SC", "Noto Serif CJK SC", STSong, SimSun, serif';
 const COLOR = { structure: "#2874ab", atmosphere: "#a85420", idea: "#5b3d88" };
+const LOGO = "M2 10l9-7v39M20 12.5a10 10 0 0 1 20 0c0 9-19.5 17.5-20 28h22M73.5 18v24M83 18v24M83 28c1-6 5.5-9.5 12-9.5M104 6v28.5c0 4 2.5 6 6.5 6h4M98 19.5h16";
 const TINT = { "01": COLOR.idea, "11": COLOR.atmosphere, "00": COLOR.structure, "10": "#4f9d70" };
 
 /** 一张空白的纸，和几样常用的画法 */
@@ -24,8 +25,13 @@ function paper() {
   // 描一圈底色，压在线和点上也看得清
   const halo = (value, x, y, align, size = 20, bold = false, color = INK) => { font(size, bold); c.textAlign = align; c.lineWidth = 6; c.lineJoin = "round"; c.strokeStyle = PAPER; c.strokeText(value, x, y); c.fillStyle = color; c.fillText(value, x, y); };
   const wide = (value, size, bold) => { font(size, bold); return c.measureText(value).width; };
+  // 右下角的字标，路径和页面左上角的一样。right、base 是右边缘和字的底线
+  const logo = (right, base) => {
+    const s = 30 / 44; c.save(); c.translate(right - 114.5 * s, base - 42 * s); c.scale(s, s); c.lineWidth = 3; c.lineJoin = "miter"; c.lineCap = "butt";
+    c.strokeStyle = INK; c.stroke(new Path2D(LOGO)); c.beginPath(); c.arc(62, 30, 11, 0, 7); c.strokeStyle = SEAL; c.stroke(); c.restore();
+  };
   c.textBaseline = "alphabetic"; c.fillStyle = PAPER; c.fillRect(0, 0, W, H);
-  return { canvas, c, text, rule, halo, wide };
+  return { canvas, c, text, rule, halo, wide, logo };
 }
 // 10 条轴排成两列。先按方面排，颜色才会连在一起
 const GAP = 64, WIDTH = (W - 2 * M - GAP) / 2;
@@ -48,7 +54,7 @@ function quadrants({ c, text, halo }, data) {
  * data: { mine, best, similarity, facts: [[标题, 名字]], user, dimensions, movements, closest: [{ name, similarity }], quadrants, aspects }
  */
 export function drawShare(data) {
-  const page = paper(), { canvas, c, text, rule, halo } = page;
+  const page = paper(), { canvas, c, text, rule, halo, logo } = page;
 
   // 标题
   text(data.mine ? tx`我的审美最接近` : tx`这份审美最接近`, M, 112, { size: 32, color: SOFT });
@@ -83,7 +89,7 @@ export function drawShare(data) {
   text(tx`最像的流派`, R, Y + 130, { size: 24, color: SOFT });
   data.closest.slice(0, 5).forEach((m, i) => { const y = Y + 172 + i * 44; text(m.name, R, y, { size: 30, bold: i === 0, max: room - 90, min: 22 }); text(`${m.similarity}%`, W - M, y, { size: 28, color: SOFT, align: "right" }); });
 
-  text(tx`艺术审美测评`, W - M, H - 32, { size: 22, color: SOFT, align: "right" });
+  logo(W - M, H - 32);
   return canvas;
 }
 
@@ -92,7 +98,7 @@ export function drawShare(data) {
  * data: { people: [{ name, vector, color, nearest }], headline, word, note, dimensions, movements, quadrants, rows: [[标题, [[名字, 数值]]]], source }
  */
 export function drawCompare(data) {
-  const page = paper(), { canvas, c, text, rule, halo, wide } = page, { people } = data;
+  const page = paper(), { canvas, c, text, rule, halo, wide, logo } = page, { people } = data;
   const mark = (i, x, y, scale = 1) => { const p = new Path2D(SHAPES[i]); c.save(); c.translate(x, y); c.scale(scale, scale); c.lineWidth = 5; c.lineJoin = "round"; c.strokeStyle = PAPER; c.stroke(p); c.fillStyle = people[i].color; c.fill(p); c.restore(); };
 
   // 标题：两个人写相似度，更多人写谁和谁最像
@@ -134,6 +140,6 @@ export function drawCompare(data) {
     y += 16;
   }
   if (data.source) text(data.source, M, H - 28, { size: 20, color: SOFT, max: 640 });
-  text(tx`艺术审美测评`, W - M, H - 28, { size: 22, color: SOFT, align: "right" });
+  logo(W - M, H - 28);
   return canvas;
 }

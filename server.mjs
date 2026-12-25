@@ -12,7 +12,7 @@ import { keyOf } from "./lib/keys.mjs";
 const PORT = Number(process.argv[2]) || 4174, ROOT = path.dirname(fileURLToPath(import.meta.url)), SHOWS = path.join(ROOT, "data/shows.json");
 /** 一小时内查过就直接用，免得连做几次题时反复打扰二十多家美术馆 */
 const REST = 3600000;
-const TYPES = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".mjs": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8", ".json": "application/json; charset=utf-8", ".svg": "image/svg+xml", ".png": "image/png", ".jpg": "image/jpeg", ".ico": "image/x-icon" };
+const TYPES = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".mjs": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8", ".json": "application/json; charset=utf-8", ".svg": "image/svg+xml", ".png": "image/png", ".jpg": "image/jpeg", ".ico": "image/x-icon", ".webmanifest": "application/manifest+json" };
 const HERE = new Set([`127.0.0.1:${PORT}`, `localhost:${PORT}`]);
 
 let last = 0, running = null;

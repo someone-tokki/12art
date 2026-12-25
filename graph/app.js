@@ -277,7 +277,7 @@ function select(n, { fly = true, push = true } = {}) {
   near = new Set(n ? [n.id, ...links.get(n.id).flatMap((e) => [e.from, e.to])] : []);
   panel.hidden = !n; document.body.classList.toggle("open", !!n);
   if (push) history.pushState(null, "", n ? `#${encodeURIComponent(n.id)}` : location.pathname);
-  document.title = n ? tx`${n.name} · 艺术图谱` : tx`艺术图谱`;
+  document.title = n ? tx`${n.name} · 艺术图谱 · 12art` : tx`艺术图谱 · 12art`;
   if (!n) return request();
   if (n.area) hidden.delete(n.area), syncLegend();
   const sub = [n.type === "artist" ? [n.who, other(n)].filter(Boolean).join(" · ") : n.type === "city" ? [n.country, other(n)].filter(Boolean).join(" · ") : n.region, years(n)].filter(Boolean).join(" · ");
@@ -431,7 +431,7 @@ box.addEventListener("keydown", (e) => {
 addEventListener("keydown", (e) => { if (e.key === "Escape" && selected) select(null); });
 
 // 从测评报告过来时，可以直接回到那份报告
-try { const report = sessionStorage.getItem("art-quiz-report"); if (/^#(r|vs)=/.test(report)) Object.assign(document.querySelector(".home"), { href: `../${report}`, textContent: report.startsWith("#vs") ? tx`返回对比` : tx`返回报告` }); } catch {}
+try { const report = sessionStorage.getItem("art-quiz-report"); if (/^#(r|vs)=/.test(report)) Object.assign(document.querySelector(".back"), { hidden: false, href: `../${report}`, textContent: report.startsWith("#vs") ? tx`返回对比` : tx`返回报告` }); } catch {}
 
 all(false);
 const first = fromHash(); if (first) select(first, { push: false });
