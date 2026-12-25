@@ -2,7 +2,7 @@ import { lean, match } from "../lib/quiz.mjs";
 import { describe } from "../lib/describe.mjs";
 import { mplusMaker, mplusWork, museums, withExtra } from "../lib/cloud.mjs";
 import { commonsPage, picture } from "../lib/picture.mjs";
-import { clue, english, localize, localizeQuiz, other, tr, tx } from "../lib/lang.mjs";
+import { byline, clue, english, localize, localizeQuiz, other, tr, tx } from "../lib/lang.mjs";
 
 const app = document.getElementById("app"), viewer = document.getElementById("viewer");
 const load = (name) => fetch(`../data/${name}.json`).then((r) => { if (!r.ok) throw new Error(name); return r.json(); });
@@ -32,7 +32,7 @@ function worksOf(n, held, extra) {
   // 英文页面里主名用外文，中文名写在后面
   const both = (name, en) => (english && en ? { name: en, en: n.far ? "" : name } : { name, en });
   for (const [name, en, year, kind, number] of held?.works ?? []) if (!have.has(number) && !(named.has(name) && !/^无题/.test(name))) list.push({ ...both(name, en), year, kind: tr(kind), place: "M+", url: mplusWork(en, number, held), site: "M+" });
-  for (const w of extra) if (!named.has(w.name)) list.push({ ...w, ...both(w.name, w.nameEn), kind: tr(w.kind), place: room(w.place), credit: tr(w.credit), site: w.site ?? (w.place === "MoMA" || w.place === "Tate" ? w.place : "Wikidata") });
+  for (const w of extra) if (!named.has(w.name)) list.push({ ...w, ...both(w.name, w.nameEn), kind: tr(w.kind), place: room(w.place), credit: byline(w.credit), site: w.site ?? (w.place === "MoMA" || w.place === "Tate" ? w.place : "Wikidata") });
   return list.sort((a, b) => (a.year ?? 9999) - (b.year ?? 9999));
 }
 function enlarge(w, n) {
