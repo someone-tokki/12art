@@ -1,7 +1,8 @@
 // 检查图谱并模拟匹配效果。运行：node scripts/check.mjs
 import assert from "node:assert/strict";
 import fs from "node:fs";
-import { score, pick, match, distance, ASPECTS } from "../lib/quiz.mjs";
+import { SIDES, score, pick, match, distance, ASPECTS } from "../lib/quiz.mjs";
+import { missingEnglish } from "./english.mjs";
 import { matchMuseums } from "../lib/museums.mjs";
 import { MOVEMENTS, findShows, mergeShows, rankShows, reader } from "../lib/shows.mjs";
 import { MOST, decodePeople, encodePeople, pairs, readLink, shared, stack, tidy } from "../lib/compare.mjs";
@@ -25,6 +26,10 @@ for (const q of shown) {
   // 看图题上没有地方署名，所以只用公版图片
   for (const p of q.pictures) assert.ok(p.image && /^[0-9a-f]{2}$/.test(p.hash) && p.size?.length === 2 && !credited.has(p.image), `${q.id} 的图片资料不全，或需要署名`);
 }
+// 新加的界面文字、题目和条目都要有英文，见 scripts/english.mjs
+{ const wrong = missingEnglish(); assert.ok(!wrong.length, `英文没译全，共 ${wrong.length} 处：\n${wrong.slice(0, 20).join("\n")}`); }
+// 看图题的五格要等距计分：最左边完全偏向左图，最右边完全偏向右图（右图在 toward 那一端）
+for (const q of shown) assert.deepEqual(SIDES.map(([value]) => score(dimensions, questions, { [q.id]: value })[q.dimension]), q.toward === "right" ? [0, 25, 50, 75, 100] : [100, 75, 50, 25, 0], `${q.id} 的五格计分不对`);
 for (const d of dimensions) {
   assert.ok(ASPECTS.includes(d.aspect), d.id);
   const count = (side) => questions.filter((q) => q.dimension === d.id && q.toward === side).length;

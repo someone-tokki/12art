@@ -2,7 +2,7 @@ import { lean, match } from "../lib/quiz.mjs";
 import { describe } from "../lib/describe.mjs";
 import { mplusMaker, mplusWork, museums, withExtra } from "../lib/cloud.mjs";
 import { commonsPage, picture } from "../lib/picture.mjs";
-import { english, localize, localizeQuiz, other, tr, tx } from "../lib/lang.mjs";
+import { clue, english, localize, localizeQuiz, other, tr, tx } from "../lib/lang.mjs";
 
 const app = document.getElementById("app"), viewer = document.getElementById("viewer");
 const load = (name) => fetch(`../data/${name}.json`).then((r) => { if (!r.ok) throw new Error(name); return r.json(); });
@@ -79,7 +79,7 @@ function values(n) {
       el("div", { className: "ends" }, el("span", { className: side === "left" ? "on" : "" }, d.left), el("span", { className: side === "right" ? "on" : "" }, d.right)));
   };
   return el("section", {}, el("h2", {}, tx`审美数值`),
-    el("p", { className: "hint" }, n.estimated ? tx`这是粗略估算，仅供参考${n.basis ? tx`。线索：${n.basis.map(tr).join(tx`，`)}` : tx`，取自所属流派的平均值`}。` : tx`这是编辑判断，不是艺术家本人的表态。`, mine && [" ", el("i", { className: "key" }), tx`是你上次测评的位置。`]),
+    el("p", { className: "hint" }, n.estimated ? tx`这是粗略估算，仅供参考${n.basis ? tx`。线索：${n.basis.map(clue).join(tx`，`)}` : tx`，取自所属流派的平均值`}。` : tx`这是编辑判断，不是艺术家本人的表态。`, mine && [" ", el("i", { className: "key" }), tx`是你上次测评的位置。`]),
     el("div", { className: "axes" }, dimensions.map(bar)));
 }
 function similar(n) {
@@ -115,7 +115,7 @@ async function show() {
     n.wikidata && out(`https://www.wikidata.org/wiki/${n.wikidata}`, "Wikidata")].filter(Boolean);
   const modern = !n.died || n.died > 1955;
   const block = (title, list, hint) => list.length > 0 && el("section", {}, el("h2", {}, title), hint && el("p", { className: "hint" }, hint), pictures(list.filter((w) => w.image), n), rows(list.filter((w) => !w.image)));
-  const hint = !seen.length && works.length && modern ? tx`这些作品多半仍受版权保护，这里只列信息，图片请到链接的网站看。` : "";
+  const hint = !seen.length && works.length && modern ? tx`图片请到链接的网站看。` : "";
   // 本站收得再多也有限：给出别处的搜索入口，点了才会离开
   const q = encodeURIComponent(n.nameEn || n.name), zh = encodeURIComponent(english ? n.nameEn || n.name : n.name);
   const elsewhere = [[tx`谷歌艺术与文化`, `https://artsandculture.google.com/search?q=${q}`], ["WikiArt", `https://www.wikiart.org/en/Search/${q}`], ["Artsy", `https://www.artsy.net/search?term=${q}`], [tx`欧洲文化数据库 Europeana`, `https://www.europeana.eu/en/search?query=${q}`], [tx`维基共享资源`, `https://commons.wikimedia.org/w/index.php?search=${q}`], [tx`必应图片`, `https://www.bing.com/images/search?q=${zh}+${encodeURIComponent(tx`作品`)}`]];
@@ -128,7 +128,7 @@ async function show() {
     el("div", { className: "actions" }, el("a", { className: "main", href: `../graph/#${encodeURIComponent(n.id)}` }, tx`在图谱中查看`)),
     core.length ? block(tx`代表作品`, core, hint) : !others.length && el("section", {}, el("h2", {}, tx`代表作品`), el("p", { className: "hint" }, tx`这里还没有收录具体作品，可以从下面的网站找。`)),
     block(core.length ? tx`更多作品` : tx`作品`, others, core.length ? "" : hint),
-    el("section", { className: "elsewhere" }, el("h2", {}, tx`去别处看`), el("p", { className: "hint" }, tx`这些网站会按“${n.nameEn || n.name}”搜索。`), el("div", { className: "outside" }, elsewhere.map(([t, u]) => out(u, t)))),
+    el("section", { className: "elsewhere" }, el("h2", {}, tx`去别处看`), el("div", { className: "outside" }, elsewhere.map(([t, u]) => out(u, t)))),
     n.vector ? [values(n), similar(n)] : el("section", {}, el("h2", {}, tx`审美数值`), el("p", { className: "hint" }, tx`公开资料里的线索太少，暂时没有数值。`)),
     relations(n),
     el("p", { className: "fine" }, tx`资料来源：`, [held && tx`M+，香港（mplus.org.hk，经繁简转换和整理）`, (n.moma || extra.some((w) => w.place === "MoMA")) && "MoMA", (n.tate || extra.some((w) => w.place === "Tate")) && "Tate", ...["国立台湾美术馆", "惠特尼美术馆", "美国国家美术馆"].map((site) => works.some((w) => w.site === site) && tr(site)), n.wikidata && "Wikidata", seen.length && tx`维基共享资源（图片）`].filter(Boolean).join(tx`；`) || tx`本站编辑`, tx`。`)));

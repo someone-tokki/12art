@@ -38,7 +38,7 @@ export function makeVisits({ el, load, entry, detail, openView, go, fillSheet, b
         el("dl", {}, el("dt", {}, tx`和你的相似度`), el("dd", {}, `${like}%`)),
         el("h3", {}, tx`馆里和你接近的艺术家`), el("div", { className: "chips" }, near.map((a) => el("button", { onclick: () => fillSheet(byId.get(a.id)) }, a.name))),
         on.length > 0 && [el("h3", {}, tx`近期展览`), el("div", { className: "chips" }, on.slice(0, 5).map((x) => el("button", { onclick: () => go(showView(x)) }, x.title)))],
-        el("p", { className: "small" }, tx`作品不一定都在展出，出发前请到官网确认开放时间。`)],
+        el("p", { className: "small" }, tx`作品不一定都在展出。`)],
       end: () => [node && detail(node), outside(venue.url, tx`打开官网`)],
     };
   }
@@ -48,7 +48,7 @@ export function makeVisits({ el, load, entry, detail, openView, go, fillSheet, b
       name: x.title, label: tx`展览`,
       body: () => [x.stops.map((s) => el("p", {}, tx`${where(s)}。${period(s)}。`)),
         x.near.length > 0 && [el("h3", {}, tx`和这个展览有关`), el("div", { className: "chips" }, x.near.slice(0, 6).map((h) => el("button", { onclick: () => fillSheet(h.n) }, `${h.n.name} ${h.similarity}%`)))],
-        el("p", { className: "small after" }, !x.near.length ? "" : x.near[0].via === "text" ? tx`这些名字只在展览介绍里提到，不一定有作品展出。` : tx`百分比是和你的相似度。`, tx`展期可能调整，出发前请到官网确认。`)],
+        el("p", { className: "small after" }, x.near[0]?.via === "text" ? tx`这些名字只在展览介绍里提到，不一定有作品展出。` : "", tx`展期以官网为准。`)],
       end: () => [outside(search(first), tx`搜索这个展览`), first.url ? outside(first.url, tx`查看展览页面`) : home && outside(home, tx`打开美术馆官网`)],
     };
   }
@@ -92,7 +92,7 @@ export function makeVisits({ el, load, entry, detail, openView, go, fillSheet, b
       const found = fresh(), button = (text) => el("div", { className: "actions" }, el("button", { onclick: refresh }, text));
       if (busy) return [el("p", { className: "small", role: "status" }, tx`正在联网查最新的展览…`)];
       if (found) return [el("p", { className: "small" }, tx`另从${found.ok.map(tr).join(tx`、`)}查了 ${found.total} 个展览${found.failed.length ? tx`；${found.failed.map(tr).join(tx`、`)}这次没连上` : ""}。${found.ok.includes("巴黎市开放数据") ? tx`巴黎市的资料按 ODbL 许可使用。` : ""}`), problem && el("p", { className: "warn", role: "status" }, problem), el("button", { className: "link", onclick: refresh }, tx`重新查一次`)].filter(Boolean);
-      return [button(tx`联网查更多展览`), problem && el("p", { className: "warn", role: "status" }, problem), el("p", { className: "small" }, tx`再查欧洲、美洲和台湾正在展出、三个月内开幕的展览。只发送日期，不会发送你的结果。`)].filter(Boolean);
+      return [button(tx`联网查更多展览`), problem && el("p", { className: "warn", role: "status" }, problem)].filter(Boolean);
     };
     const drawShows = (problem = "") => {
       const list = everything(), here = list.filter((x) => inside(x, showArea)), all = rankShows(user, here, byId, ids).filter((x) => x.exact >= 55), rest = otherShows(here), more = all.length - limit;
@@ -107,9 +107,9 @@ export function makeVisits({ el, load, entry, detail, openView, go, fillSheet, b
     const source = el("span");
     drawMuseums(); drawShows();
     if (search) refresh();
-    return [museums.length > 0 && el("section", {}, el("h2", {}, tx`推荐的美术馆`), museumBody, el("p", { className: "small" }, tx`按馆里收藏的艺术家匹配。作品不一定都在展出，出发前请到官网确认开放时间。`)),
+    return [museums.length > 0 && el("section", {}, el("h2", {}, tx`推荐的美术馆`), museumBody),
       el("section", { className: "shows" }, el("h2", {}, tx`近期展览`), showBody,
-        el("p", { className: "small" }, source, tx`百分比是你和展览主题的相似度，展览名称保留原文。这几处没有收进来，可以直接去看：`, LOOK.flatMap(([name, url], i) => [i ? tx`、` : "", outside(url, name)]), tx`。`))];
+        el("p", { className: "small" }, source, tx`也可以直接去看：`, LOOK.flatMap(([name, url], i) => [i ? tx`、` : "", outside(url, name)]), tx`。`))];
   }
   return sections;
 }

@@ -1,4 +1,4 @@
-import { ASPECTS, COMPASS, compass, lean, match, matchCities, pick, score, similarity } from "../lib/quiz.mjs";
+import { SIDES, ASPECTS, COMPASS, compass, lean, match, matchCities, pick, score, similarity } from "../lib/quiz.mjs";
 import { describe } from "../lib/describe.mjs";
 import { findEntries, saveExtra, toNode, withExtra } from "../lib/cloud.mjs";
 import { elsewhere, nearest, plain, spellings } from "../lib/search.mjs";
@@ -7,7 +7,7 @@ import { MOST, NAME, SHAPES, decodePeople, divides, encodePeople, keyOf, pairs, 
 import { drawCompare, drawShare } from "./share.js";
 import { makeVisits } from "./visit.js";
 import { makeHome } from "./home.js";
-import { english, localize, localizeNode, localizeQuiz, other, tr, tx } from "../lib/lang.mjs";
+import { clue, english, localize, localizeNode, localizeQuiz, other, tr, tx } from "../lib/lang.mjs";
 
 const app = document.getElementById("app");
 const load = (name) => fetch(`data/${name}.json`).then((r) => { if (!r.ok) throw new Error(name); return r.json(); });
@@ -42,8 +42,6 @@ const movements = of("movement").filter((m) => m.vector), artists = of("artist")
 const idsOf = (aspect) => dimensions.filter((d) => d.aspect === aspect).map((d) => d.id);
 const ASPECT = { structure: tx`造型`, atmosphere: tx`氛围`, idea: tx`观念` };
 const CHOICES = [["strongly_agree", tx`非常同意`], ["agree", tx`同意`], ["neutral", tx`中立，或看情况`], ["disagree", tx`不同意`], ["strongly_disagree", tx`非常不同意`]];
-// 看图题从左到右排。右图是 toward 那一端，所以越喜欢右边越算“同意”
-const SIDES = [["strongly_disagree", tx`明显更喜欢左边`], ["disagree", tx`稍微喜欢左边`], ["neutral", tx`差不多`], ["agree", tx`稍微喜欢右边`], ["strongly_agree", tx`明显更喜欢右边`]];
 const LENGTHS = [[4, tx`约 5 分钟`], [6, tx`约 8 分钟，推荐`], [10, tx`约 13 分钟，最准确`]];
 const graphURL = (n) => `graph/#${encodeURIComponent(n.id)}`;
 // 报告里的条目：点开底部详情，不离开报告
@@ -67,7 +65,6 @@ function start() {
     el("h1", {}, tx`你的审美最像谁？`),
     el("p", {}, tx`对一些说法表示同意或不同意，再比较几组画，就能看到你接近哪些流派和艺术家、认同什么主张，以及适合住在哪座城市。不需要懂艺术史。`),
     el("div", { className: "lengths" }, LENGTHS.map(([per, note]) => el("button", { onclick: () => begin(per) }, el("b", {}, tx`${per * dimensions.length} 题`), el("span", {}, note)))),
-    el("p", { className: "small" }, tx`做完后会联网查一次近期展览，只发送日期，不会发送你的回答和结果。`),
     el("div", { className: "again" },
       resumable && el("button", { className: "link", onclick: () => ask(saved) }, tx`继续上次的测评（已答 ${Object.keys(saved.answers).length}/${saved.order.length}）`),
       typeof last === "string" && decode(last) && el("button", { className: "link", onclick: () => { location.hash = last; } }, tx`查看上次的结果`),
@@ -113,7 +110,8 @@ function ask(state) {
   };
   const back = () => { if (state.at > 0 && !locked) { state.at--; ask(state); } };
   const buttons = choices.map(([value, text], i) => {
-    const b = el("button", { onclick: () => answer(value), data: { value } }, text, el("kbd", { ariaHidden: "true" }, i + 1));
+    // 看图题是一条横排刻度，格子里只有圆点，说法留给读屏和鼠标提示
+    const b = el("button", { onclick: () => answer(value), data: { value }, ...(question.pictures ? { ariaLabel: text, title: text } : {}) }, question.pictures ? el("i") : [text, el("kbd", { ariaHidden: "true" }, i + 1)]);
     b.setAttribute("aria-pressed", answers[question.id] === value); return b;
   });
   const bar = el("i"); bar.style.width = `${(state.at / total) * 100}%`;
@@ -128,7 +126,9 @@ function ask(state) {
   for (const p of next?.pictures ?? []) picture(new Image(), p, 500);
   show(el("div", { className: `ask${question.pictures ? " look" : ""}` },
     el("div", { className: "count" }, el("span", {}, tx`第 ${state.at + 1} 题，共 ${total} 题`, el("b", {}, `${ASPECT[part.aspect]} · ${part.name}`)), el("span", {}, `${Math.round((state.at / total) * 100)}%`)),
-    el("div", { className: "progress" }, bar), title, question.pictures && [pair(question, swap), el("p", { className: "small" }, tx`凭感觉选就好，点图可以放大。`)], el("div", { className: "answers" }, buttons),
+    el("div", { className: "progress" }, bar), title, question.pictures && [pair(question, swap), el("p", { className: "small" }, tx`凭感觉选就好，点图可以放大。`)], question.pictures
+      ? [el("div", { className: "scale", role: "group", ariaLabel: tx`更喜欢哪一边` }, buttons), el("div", { className: "ends", ariaHidden: "true" }, [tx`明显更喜欢左边`, tx`差不多`, tx`明显更喜欢右边`].map((t) => el("span", {}, t)))]
+      : el("div", { className: "answers" }, buttons),
     el("nav", {},
       el("button", { className: "link", onclick: back, disabled: state.at === 0, hidden: state.at === 0 }, tx`上一题`),
       el("button", { className: "link", onclick: () => { keys = null; start(); } }, tx`保存并退出`))), tx`第 ${state.at + 1} 题 · 艺术审美测评`);
@@ -248,12 +248,12 @@ function results(user) {
       el("div", { className: "plane" }, chart, el("div", { className: "where" },
         el("div", {}, el("span", { className: "small" }, tx`你所在的象限`), el("strong", {}, quadrant), el("span", { className: "small" }, tx`${lean(me.x).side === "balanced" ? tx`克制与热烈之间均衡` : `${lean(me.x).percent}% ${COMPASS.x[lean(me.x).side]}`}，${lean(me.y).side === "balanced" ? tx`传统与革新之间均衡` : `${lean(me.y).percent}% ${COMPASS.y[lean(me.y).side]}`}`)),
         ...ASPECTS.map((a) => { const m = match(user, movements, idsOf(a), 1)[0]; return el("div", {}, el("span", { className: "small" }, tx`${ASPECT[a]}上最像`), el("strong", {}, m ? entry(byId.get(m.id)) : tx`均衡`)); }),
-        el("p", { className: "small" }, tx`横轴由色彩、情绪、繁简合成，纵轴由传统、价值、形象合成。每个小点是一个流派。`)))),
+        el("p", { className: "small" }, tx`每个小点是一个流派。`)))),
 
     similarSection(user),
 
     el("section", {}, el("h2", {}, tx`推荐居住地`), rank(cities, (n, r) => [tx`${n.country}。${n.note}。`, tx`因为这里与`, ...r.movements.flatMap((m, i) => [i ? tx`和` : "", entry(byId.get(m.id))]), tx`有关。`]),
-      el("p", { className: "small" }, tx`只按审美匹配，没有考虑签证、物价、语言和气候。有冲突或安全风险较高的城市不会出现。`)),
+      el("p", { className: "small" }, tx`只按审美匹配。`)),
 
     ...visits(user, search),
 
@@ -265,7 +265,7 @@ function results(user) {
 
     compareSection(),
 
-    el("p", { className: "fine" }, tx`这是帮助你探索艺术的测评，不是科学量表。流派、艺术家和主张的审美数值是编辑判断，不是艺术家本人的表态。同一个人重测时，排名靠前的几项可能互换。你的回答只保存在这个浏览器里；复制的结果链接包含你的 10 项得分，对比链接还包含你填的名字，任何拿到链接的人都能看到。`)), tx`${best.name} · 我的审美`);
+    el("p", { className: "fine" }, tx`结果仅供参考。审美数值是编辑判断，不是艺术家本人的表态。`)), tx`${best.name} · 我的审美`);
 }
 /* ---------- 底部详情 ---------- */
 const TYPE = { movement: tx`流派`, artist: tx`艺术家`, idea: tx`艺术主张`, city: tx`城市`, work: tx`作品`, place: tx`美术馆与收藏地` };
@@ -315,7 +315,7 @@ const detail = (n) => el("a", { href: n.type === "artist" ? `artist/#${encodeURI
 const comparable = (n) => ["artist", "movement"].includes(n.type);
 const entryView = (n) => ({
   name: n.name, label: TYPE[n.type],
-  body: () => { const [sub, text, ...more] = brief(n); return [sub && el("p", { className: "small" }, sub), text && el("p", {}, text.replace(/[。.]?$/, tx`。`)), compared(n), n.estimated && el("p", { className: "small" }, n.basis ? tx`审美数值是粗略估算，线索：${n.basis.map(tr).join(tx`，`)}。` : tx`审美数值按所属流派估算，仅供参考。`), more]; },
+  body: () => { const [sub, text, ...more] = brief(n); return [sub && el("p", { className: "small" }, sub), text && el("p", {}, text.replace(/[。.]?$/, tx`。`)), compared(n), n.estimated && el("p", { className: "small" }, n.basis ? tx`审美数值是粗略估算，线索：${n.basis.map(clue).join(tx`，`)}。` : tx`审美数值按所属流派估算，仅供参考。`), more]; },
   end: () => [comparable(n) && current && el("button", { onclick: () => go(compareView(n)) }, tx`逐轴对比`), detail(n)],
 });
 const fillSheet = (n) => go(entryView(n));
@@ -588,17 +588,17 @@ function comparePage({ people: chosen, broken }, note = "") {
 
     el("section", {}, el("h2", {}, tx`审美坐标`), el("div", { className: "plane" }, chart, el("div", { className: "where" },
       people.map((p) => { const at = compass(p.vector); return el("div", { className: "spot" }, symbol(p.shape, p.color), el("div", {}, el("span", { className: "small" }, p.label), el("strong", {}, QUADRANT[`${at.x < 50 ? 0 : 1}${at.y < 50 ? 0 : 1}`]))); }),
-      el("p", { className: "small" }, tx`横轴由色彩、情绪、繁简合成，纵轴由传统、价值、形象合成。每个小点是一个流派。`)))),
+      el("p", { className: "small" }, tx`每个小点是一个流派。`)))),
 
     el("section", {}, el("h2", {}, tx`都接近的`), el("div", { className: "two" },
       el("div", {}, el("h3", {}, tx`流派`), rank(near, (n) => tx`${n.period}，${n.features}`)), el("div", {}, el("h3", {}, tx`艺术家`), rank(who, (n) => [years(n), n.note].filter(Boolean).join(tx`，`)))),
-      el("p", { className: "small" }, tx`百分比取其中最低的一个人，所以排在前面的，每个人都不会太陌生。`)),
+      el("p", { className: "small" }, tx`百分比取最低的那个人。`)),
 
     split.length > 0 && el("section", {}, el("h2", {}, tx`最容易争起来的流派`), el("div", { className: "two" }, split.map(([a, b, x]) => el("div", {}, el("h3", {}, tx`${a.label}更接近`), entry(byId.get(x.id)), el("p", { className: "small" }, tx`${a.label} ${x.mine}%，${b.label} ${x.theirs}%。${byId.get(x.id).features}`))))),
 
-    el("section", {}, el("h2", {}, tx`适合一起住的城市`), rank(cities, (n) => tx`${n.country}。${n.note}。`), el("p", { className: "small" }, tx`只按审美匹配，没有考虑签证、物价、语言和气候。`)),
+    el("section", {}, el("h2", {}, tx`适合一起住的城市`), rank(cities, (n) => tx`${n.country}。${n.note}。`), el("p", { className: "small" }, tx`只按审美匹配。`)),
 
-    el("p", { className: "fine" }, tx`这是帮助你探索艺术的测评，不是科学量表。流派和艺术家的审美数值是编辑判断，不是本人表态。对比链接包含每个人的名字和 10 项得分，任何拿到链接的人都能看到；发出去之前，请先问过对方。对比过的人只保存在这个浏览器里。`)), tx`${names} · 审美对比`);
+    el("p", { className: "fine" }, tx`结果仅供参考。审美数值是编辑判断，不是艺术家本人的表态。对比链接里有每个人的名字和得分。`)), tx`${names} · 审美对比`);
 }
 
 function hideSheet() {

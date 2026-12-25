@@ -27,7 +27,6 @@ main { max-width: 960px; margin: 0 auto; padding: 0 24px 96px; }
 .start { max-width: 720px; padding-top: min(14vh, 120px); }
 .start h1 { font-size: clamp(30px, 5vw, 44px); letter-spacing: .02em; }
 .start > p { margin-top: 16px; font-size: 18px; color: var(--soft); max-width: 34em; }
-.start > .small { font-size: 14px; }
 .lengths { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 36px; }
 .lengths button { padding: 18px 20px; border: 1px solid var(--line); border-radius: 2px; background: none; text-align: left; }
 .lengths button:hover { border-color: var(--ink); }
@@ -55,8 +54,6 @@ main { max-width: 960px; margin: 0 auto; padding: 0 24px 96px; }
 .people button[aria-pressed=true] { border-color: var(--ink); font-weight: 600; }
 .home .axes { margin: 32px 0 28px; }
 .home .axis p { display: none; } /* 那句话是对“你”说的 */
-.about .two { margin-top: 24px; gap: 32px 56px; }
-.about .two p { color: var(--soft); }
 
 /* 答题 */
 .ask { max-width: 640px; margin: 0 auto; padding-top: min(8vh, 64px); }
@@ -71,6 +68,18 @@ main { max-width: 960px; margin: 0 auto; padding: 0 24px 96px; }
 .answers button[aria-pressed=true] { background: var(--ink); border-color: var(--ink); color: var(--bg); }
 .answers kbd { font: 12px/1 inherit; color: var(--soft); }
 .answers [aria-pressed=true] kbd { color: var(--bg); }
+/* 看图题的五格刻度：越靠边圆点越大，表示越喜欢那一边 */
+.scale { display: grid; grid-template-columns: repeat(5, 1fr); border: 1px solid var(--edge); border-radius: 2px; }
+.scale button { display: grid; place-items: center; min-height: 52px; padding: 0; border: 0; border-radius: 0; background: none; }
+.scale button + button { border-left: 1px solid var(--line); }
+.scale i { width: 14px; height: 14px; border: 1px solid var(--ink); border-radius: 50%; }
+.scale button:first-child i, .scale button:last-child i { width: 22px; height: 22px; }
+.scale button:nth-child(3) i { width: 8px; height: 8px; }
+.scale button:hover { background: var(--fill); }
+.scale button[aria-pressed=true] { background: var(--ink); }
+.scale button[aria-pressed=true] i { border-color: var(--bg); background: var(--bg); }
+.ends { display: grid; grid-template-columns: 1fr auto 1fr; margin-top: 8px; font-size: 14px; color: var(--soft); }
+.ends span:last-child { text-align: right; }
 .look h1 { min-height: 0; margin-top: 24px; }
 .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 18px; }
 .pair figure { margin: 0; }
@@ -265,7 +274,6 @@ details .adding { margin-top: 12px; }
   .map .lanes text, .map .years text { font-size: 380px; stroke-width: 90px; }
   .map .years text { stroke: none; }
   .map .lanes text { transform: translateY(170px); }
-  .about .two { gap: 24px; }
   .plane { gap: 28px; }
   .facts { grid-template-columns: 1fr; }
   .facts.numbers { grid-template-columns: repeat(auto-fit, minmax(100px, 1fr)); }
@@ -276,7 +284,5 @@ details .adding { margin-top: 12px; }
   .pair { gap: 10px; margin-top: 12px; }
   .pair img { height: 48vw; }
   .look > .small { margin: 2px 0 10px; }
-  .look .answers { gap: 6px; }
-  .look .answers button { min-height: 46px; }
 }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .progress i { transition: none; } .sheet[open], .sheet::backdrop { animation: none; } }

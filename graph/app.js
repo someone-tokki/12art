@@ -2,7 +2,7 @@ import { match, ASPECTS } from "../lib/quiz.mjs";
 import { describe } from "../lib/describe.mjs";
 import { closeness, elsewhere, nearest, plain, spellings, splitMaker, viaAlias } from "../lib/search.mjs";
 import { findEntries, toNode, saveExtra, withExtra } from "../lib/cloud.mjs";
-import { chinese, english, localize, localizeQuiz, other, tr, tx } from "../lib/lang.mjs";
+import { chinese, clue, english, localize, localizeQuiz, other, tr, tx } from "../lib/lang.mjs";
 
 const load = (name) => fetch(`../data/${name}.json`).then((r) => { if (!r.ok) throw new Error(`${name} 加载失败`); return r.json(); });
 const [library, layout, dimensions] = await Promise.all(["graph", "layout", "dimensions"].map(load));
@@ -286,7 +286,7 @@ function select(n, { fly = true, push = true } = {}) {
     el("div", { className: "top" }, TYPE[n.type], el("button", { className: "close", ariaLabel: tx`关闭详情`, onclick: () => select(null) }, "×")),
     el("h2", {}, n.name), sub ? el("p", { className: "sub" }, sub) : null, ...details(n),
     n.wiki ? el("p", { className: "fine" }, wiki(n.wiki, n.type === "artist" ? tx`维基百科（英文）` : tx`年代或出处的依据：维基百科（英文）`)) : ["movement", "idea"].includes(n.type) ? el("p", { className: "fine" }, tx`年代或出处待查证。`) : null,
-    n.vector ? el("p", { className: "fine" }, n.estimated ? tx`审美数值是粗略估算，仅供参考。` + (n.basis ? tx`线索：${n.basis.map(tr).join(tx`，`)}。` : "") : tx`审美数值和相似度是编辑判断，不是艺术家本人的表态。`) : null].filter(Boolean));
+    n.vector ? el("p", { className: "fine" }, n.estimated ? tx`审美数值是粗略估算，仅供参考。` + (n.basis ? tx`线索：${n.basis.map(clue).join(tx`，`)}。` : "") : tx`审美数值和相似度是编辑判断，不是艺术家本人的表态。`) : null].filter(Boolean));
   panel.scrollTop = 0; panel.focus({ preventScroll: true });
   if (fly) {
     const r = n.type === "movement" ? n.r * 1.5 : ["place", "city"].includes(n.type) ? 700 : 260;
