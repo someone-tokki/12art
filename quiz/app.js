@@ -64,7 +64,6 @@ function start() {
     el("h1", {}, "你的审美最像谁？"),
     el("p", {}, `对一些说法表示同意或不同意，再比较几组画，就能看到你接近哪些流派和艺术家、认同什么主张，以及适合住在哪座城市。不需要懂艺术史。`),
     el("div", { className: "lengths" }, LENGTHS.map(([per, note]) => el("button", { onclick: () => begin(per) }, el("b", {}, `${per * dimensions.length} 题`), el("span", {}, note)))),
-    el("p", { className: "small" }, "做完后会联网查一次近期展览，只发送日期，不会发送你的回答和结果。"),
     el("div", { className: "again" },
       resumable && el("button", { className: "link", onclick: () => ask(saved) }, `继续上次的测评（已答 ${Object.keys(saved.answers).length}/${saved.order.length}）`),
       typeof last === "string" && decode(last) && el("button", { className: "link", onclick: () => { location.hash = last; } }, "查看上次的结果"),
@@ -248,12 +247,12 @@ function results(user) {
       el("div", { className: "plane" }, chart, el("div", { className: "where" },
         el("div", {}, el("span", { className: "small" }, "你所在的象限"), el("strong", {}, quadrant), el("span", { className: "small" }, `${lean(me.x).side === "balanced" ? "克制与热烈之间均衡" : `${lean(me.x).percent}% ${COMPASS.x[lean(me.x).side]}`}，${lean(me.y).side === "balanced" ? "传统与革新之间均衡" : `${lean(me.y).percent}% ${COMPASS.y[lean(me.y).side]}`}`)),
         ...ASPECTS.map((a) => { const m = match(user, movements, idsOf(a), 1)[0]; return el("div", {}, el("span", { className: "small" }, `${ASPECT[a]}上最像`), el("strong", {}, m ? entry(byId.get(m.id)) : "均衡")); }),
-        el("p", { className: "small" }, "横轴由色彩、情绪、繁简合成，纵轴由传统、价值、形象合成。每个小点是一个流派。")))),
+        el("p", { className: "small" }, "每个小点是一个流派。")))),
 
     similarSection(user),
 
     el("section", {}, el("h2", {}, "推荐居住地"), rank(cities, (n, r) => [`${n.country}。${n.note}。`, "因为这里与", ...r.movements.flatMap((m, i) => [i ? "和" : "", entry(byId.get(m.id))]), "有关。"]),
-      el("p", { className: "small" }, "只按审美匹配，没有考虑签证、物价、语言和气候。有冲突或安全风险较高的城市不会出现。")),
+      el("p", { className: "small" }, "只按审美匹配。")),
 
     ...visits(user, search),
 
@@ -265,7 +264,7 @@ function results(user) {
 
     compareSection(),
 
-    el("p", { className: "fine" }, "这是帮助你探索艺术的测评，不是科学量表。流派、艺术家和主张的审美数值是编辑判断，不是艺术家本人的表态。同一个人重测时，排名靠前的几项可能互换。你的回答只保存在这个浏览器里；复制的结果链接包含你的 10 项得分，对比链接还包含你填的名字，任何拿到链接的人都能看到。")), `${best.name} · 我的审美`);
+    el("p", { className: "fine" }, "结果仅供参考。审美数值是编辑判断，不是艺术家本人的表态。")), `${best.name} · 我的审美`);
 }
 /* ---------- 底部详情 ---------- */
 const TYPE = { movement: "流派", artist: "艺术家", idea: "艺术主张", city: "城市", work: "作品", place: "美术馆与收藏地" };
@@ -588,17 +587,17 @@ function comparePage({ people: chosen, broken }, note = "") {
 
     el("section", {}, el("h2", {}, "审美坐标"), el("div", { className: "plane" }, chart, el("div", { className: "where" },
       people.map((p) => { const at = compass(p.vector); return el("div", { className: "spot" }, symbol(p.shape, p.color), el("div", {}, el("span", { className: "small" }, p.label), el("strong", {}, QUADRANT[`${at.x < 50 ? 0 : 1}${at.y < 50 ? 0 : 1}`]))); }),
-      el("p", { className: "small" }, "横轴由色彩、情绪、繁简合成，纵轴由传统、价值、形象合成。每个小点是一个流派。")))),
+      el("p", { className: "small" }, "每个小点是一个流派。")))),
 
     el("section", {}, el("h2", {}, "都接近的"), el("div", { className: "two" },
       el("div", {}, el("h3", {}, "流派"), rank(near, (n) => `${n.period}，${n.features}`)), el("div", {}, el("h3", {}, "艺术家"), rank(who, (n) => [years(n), n.note].filter(Boolean).join("，")))),
-      el("p", { className: "small" }, "百分比取其中最低的一个人，所以排在前面的，每个人都不会太陌生。")),
+      el("p", { className: "small" }, "百分比取最低的那个人。")),
 
     split.length > 0 && el("section", {}, el("h2", {}, "最容易争起来的流派"), el("div", { className: "two" }, split.map(([a, b, x]) => el("div", {}, el("h3", {}, `${a.label}更接近`), entry(byId.get(x.id)), el("p", { className: "small" }, `${a.label} ${x.mine}%，${b.label} ${x.theirs}%。${byId.get(x.id).features}`))))),
 
-    el("section", {}, el("h2", {}, "适合一起住的城市"), rank(cities, (n) => `${n.country}。${n.note}。`), el("p", { className: "small" }, "只按审美匹配，没有考虑签证、物价、语言和气候。")),
+    el("section", {}, el("h2", {}, "适合一起住的城市"), rank(cities, (n) => `${n.country}。${n.note}。`), el("p", { className: "small" }, "只按审美匹配。")),
 
-    el("p", { className: "fine" }, "这是帮助你探索艺术的测评，不是科学量表。流派和艺术家的审美数值是编辑判断，不是本人表态。对比链接包含每个人的名字和 10 项得分，任何拿到链接的人都能看到；发出去之前，请先问过对方。对比过的人只保存在这个浏览器里。")), `${names} · 审美对比`);
+    el("p", { className: "fine" }, "结果仅供参考。审美数值是编辑判断，不是艺术家本人的表态。对比链接里有每个人的名字和得分。")), `${names} · 审美对比`);
 }
 
 function hideSheet() {

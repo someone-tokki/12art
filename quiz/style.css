@@ -25,7 +25,6 @@ main { max-width: 960px; margin: 0 auto; padding: 0 24px 96px; }
 .start { max-width: 720px; padding-top: min(14vh, 120px); }
 .start h1 { font-size: clamp(30px, 5vw, 44px); letter-spacing: .02em; }
 .start > p { margin-top: 16px; font-size: 18px; color: var(--soft); max-width: 34em; }
-.start > .small { font-size: 14px; }
 .lengths { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 36px; }
 .lengths button { padding: 18px 20px; border: 1px solid var(--line); border-radius: 2px; background: none; text-align: left; }
 .lengths button:hover { border-color: var(--ink); }
@@ -53,8 +52,6 @@ main { max-width: 960px; margin: 0 auto; padding: 0 24px 96px; }
 .people button[aria-pressed=true] { border-color: var(--ink); font-weight: 600; }
 .home .axes { margin: 32px 0 28px; }
 .home .axis p { display: none; } /* 那句话是对“你”说的 */
-.about .two { margin-top: 24px; gap: 32px 56px; }
-.about .two p { color: var(--soft); }
 
 /* 答题 */
 .ask { max-width: 640px; margin: 0 auto; padding-top: min(8vh, 64px); }
@@ -275,7 +272,6 @@ details .adding { margin-top: 12px; }
   .map .lanes text, .map .years text { font-size: 380px; stroke-width: 90px; }
   .map .years text { stroke: none; }
   .map .lanes text { transform: translateY(170px); }
-  .about .two { gap: 24px; }
   .plane { gap: 28px; }
   .facts { grid-template-columns: 1fr; }
   .facts.numbers { grid-template-columns: repeat(auto-fit, minmax(100px, 1fr)); }

@@ -1,4 +1,4 @@
-// 主页里开始按钮下面的几段：缩小的图谱、示例的十条轴、关于这个项目。
+// 主页里开始按钮下面的几段：缩小的图谱、示例的十条轴、资料来源。
 const svg = (tag, attrs = {}, ...children) => { const n = document.createElementNS("http://www.w3.org/2000/svg", tag); for (const k in attrs) n.setAttribute(k, attrs[k]); n.append(...children.flat()); return n; };
 
 const COLOR = { europe: "var(--structure)", americas: "var(--atmosphere)", "east-asia": "var(--green)", other: "var(--idea)", global: "var(--soft)" };
@@ -56,12 +56,8 @@ export function makeHome({ el, load, nodes, edges, dimensions, axisBar }) {
   }
 
   const out = (href, text) => el("a", { href, target: "_blank", rel: "noopener noreferrer" }, text);
-  const about = () => el("section", { className: "about" }, el("h2", {}, "关于这个项目"),
-    el("div", { className: "two" },
-      el("div", {}, el("h3", {}, "非商业的个人项目"), el("p", {}, "没有对错，也不评判谁的品味更好。结果只供参考，重测时会有变化。代码和数据都在 ", out(REPO, "GitHub"), "。")),
-      el("div", {}, el("h3", {}, "你的回答留在你这里"), el("p", {}, "答案和结果只存在这台设备的浏览器里，分享图片也在本机生成。结果链接里的数值不会发给服务器。")),
-      el("div", {}, el("h3", {}, "资料从哪里来"), el("p", {}, "作品信息来自 M+、MoMA、Tate、国立台湾美术馆、惠特尼美术馆、美国国家美术馆的公开资料，以及 Wikidata。")),
-      el("div", {}, el("h3", {}, "图片怎么用"), el("p", {}, "只显示公版或 CC 授权的图片，由维基共享资源提供。仍受保护的作品不放图，只给出美术馆的链接。"))));
+  const about = () => el("section", {}, el("h2", {}, "资料来源"),
+    el("p", {}, "作品信息来自 M+、MoMA、Tate、国立台湾美术馆、惠特尼美术馆、美国国家美术馆的公开资料，以及 Wikidata；图片来自维基共享资源。代码和数据在 ", out(REPO, "GitHub"), "。"));
 
   return () => el("div", { className: "home" }, atlas(), sample(), about());
 }
