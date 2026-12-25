@@ -100,7 +100,8 @@ body.open .zoom { right: 392px; }
   h1 { font-size: 16px; }
   .back { padding: 6px 0; }
   h1:has(+ .back:not([hidden])) { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); } /* 有“返回报告”时一行放不下 */
-  .search { flex: 1; width: auto; }
+  .search { flex: 1; width: auto; position: static; } /* 结果列表改按页头的宽度排，占满屏幕 */
+  #hits { top: 46px; }
   .search input { font-size: 16px; }
   #hits li { flex-wrap: wrap; gap: 0 12px; }
   #hits small { white-space: normal; }
