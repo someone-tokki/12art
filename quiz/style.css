@@ -69,6 +69,18 @@ main { max-width: 960px; margin: 0 auto; padding: 0 24px 96px; }
 .answers button[aria-pressed=true] { background: var(--ink); border-color: var(--ink); color: var(--bg); }
 .answers kbd { font: 12px/1 inherit; color: var(--soft); }
 .answers [aria-pressed=true] kbd { color: var(--bg); }
+/* 看图题的五格刻度：越靠边圆点越大，表示越喜欢那一边 */
+.scale { display: grid; grid-template-columns: repeat(5, 1fr); border: 1px solid var(--edge); border-radius: 2px; }
+.scale button { display: grid; place-items: center; min-height: 52px; padding: 0; border: 0; border-radius: 0; background: none; }
+.scale button + button { border-left: 1px solid var(--line); }
+.scale i { width: 14px; height: 14px; border: 1px solid var(--ink); border-radius: 50%; }
+.scale button:first-child i, .scale button:last-child i { width: 22px; height: 22px; }
+.scale button:nth-child(3) i { width: 8px; height: 8px; }
+.scale button:hover { background: var(--fill); }
+.scale button[aria-pressed=true] { background: var(--ink); }
+.scale button[aria-pressed=true] i { border-color: var(--bg); background: var(--bg); }
+.ends { display: grid; grid-template-columns: 1fr auto 1fr; margin-top: 8px; font-size: 14px; color: var(--soft); }
+.ends span:last-child { text-align: right; }
 .look h1 { min-height: 0; margin-top: 24px; }
 .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 18px; }
 .pair figure { margin: 0; }
@@ -274,7 +286,5 @@ details .adding { margin-top: 12px; }
   .pair { gap: 10px; margin-top: 12px; }
   .pair img { height: 48vw; }
   .look > .small { margin: 2px 0 10px; }
-  .look .answers { gap: 6px; }
-  .look .answers button { min-height: 46px; }
 }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .progress i { transition: none; } .sheet[open], .sheet::backdrop { animation: none; } }

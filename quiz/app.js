@@ -1,4 +1,4 @@
-import { ASPECTS, COMPASS, compass, lean, match, matchCities, pick, score, similarity } from "../lib/quiz.mjs";
+import { SIDES, ASPECTS, COMPASS, compass, lean, match, matchCities, pick, score, similarity } from "../lib/quiz.mjs";
 import { describe } from "../lib/describe.mjs";
 import { findEntries, saveExtra, toNode, withExtra } from "../lib/cloud.mjs";
 import { elsewhere, nearest, plain, spellings } from "../lib/search.mjs";
@@ -41,8 +41,6 @@ const movements = of("movement").filter((m) => m.vector), artists = of("artist")
 const idsOf = (aspect) => dimensions.filter((d) => d.aspect === aspect).map((d) => d.id);
 const ASPECT = { structure: "造型", atmosphere: "氛围", idea: "观念" };
 const CHOICES = [["strongly_agree", "非常同意"], ["agree", "同意"], ["neutral", "中立，或看情况"], ["disagree", "不同意"], ["strongly_disagree", "非常不同意"]];
-// 看图题从左到右排。右图是 toward 那一端，所以越喜欢右边越算“同意”
-const SIDES = [["strongly_disagree", "明显更喜欢左边"], ["disagree", "稍微喜欢左边"], ["neutral", "差不多"], ["agree", "稍微喜欢右边"], ["strongly_agree", "明显更喜欢右边"]];
 const LENGTHS = [[4, "约 5 分钟"], [6, "约 8 分钟，推荐"], [10, "约 13 分钟，最准确"]];
 const graphURL = (n) => `graph/#${encodeURIComponent(n.id)}`;
 // 报告里的条目：点开底部详情，不离开报告
@@ -112,7 +110,8 @@ function ask(state) {
   };
   const back = () => { if (state.at > 0 && !locked) { state.at--; ask(state); } };
   const buttons = choices.map(([value, text], i) => {
-    const b = el("button", { onclick: () => answer(value), data: { value } }, text, el("kbd", { ariaHidden: "true" }, i + 1));
+    // 看图题是一条横排刻度，格子里只有圆点，说法留给读屏和鼠标提示
+    const b = el("button", { onclick: () => answer(value), data: { value }, ...(question.pictures ? { ariaLabel: text, title: text } : {}) }, question.pictures ? el("i") : [text, el("kbd", { ariaHidden: "true" }, i + 1)]);
     b.setAttribute("aria-pressed", answers[question.id] === value); return b;
   });
   const bar = el("i"); bar.style.width = `${(state.at / total) * 100}%`;
@@ -127,7 +126,9 @@ function ask(state) {
   for (const p of next?.pictures ?? []) picture(new Image(), p, 500);
   show(el("div", { className: `ask${question.pictures ? " look" : ""}` },
     el("div", { className: "count" }, el("span", {}, `第 ${state.at + 1} 题，共 ${total} 题`, el("b", {}, `${ASPECT[part.aspect]} · ${part.name}`)), el("span", {}, `${Math.round((state.at / total) * 100)}%`)),
-    el("div", { className: "progress" }, bar), title, question.pictures && [pair(question, swap), el("p", { className: "small" }, "凭感觉选就好，点图可以放大。")], el("div", { className: "answers" }, buttons),
+    el("div", { className: "progress" }, bar), title, question.pictures && [pair(question, swap), el("p", { className: "small" }, "凭感觉选就好，点图可以放大。")], question.pictures
+      ? [el("div", { className: "scale", role: "group", ariaLabel: "更喜欢哪一边" }, buttons), el("div", { className: "ends", ariaHidden: "true" }, ["明显更喜欢左边", "差不多", "明显更喜欢右边"].map((t) => el("span", {}, t)))]
+      : el("div", { className: "answers" }, buttons),
     el("nav", {},
       el("button", { className: "link", onclick: back, disabled: state.at === 0, hidden: state.at === 0 }, "上一题"),
       el("button", { className: "link", onclick: () => { keys = null; start(); } }, "保存并退出"))), `第 ${state.at + 1} 题 · 艺术审美测评`);
