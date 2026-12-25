@@ -19,6 +19,9 @@ const link = (n) => el("a", { href: n.type === "artist" ? `#${encodeURIComponent
 const say = (y) => (y < 0 ? tx`公元前 ${-y}` : y);
 const years = (n) => (!n.born && !n.died ? "" : (n.datesApprox ? tx`约 ` : "") + (n.born && n.died ? `${say(n.born)}–${say(n.died)}` : n.born ? tx`生于 ${say(n.born)} 年` : tx`卒于 ${say(n.died)} 年`));
 
+// 收藏地的英文名。查不到英文名的就不写
+const rooms = english ? await load("en/places").catch(() => ({})) : {};
+const room = (place) => { const name = rooms[place] ?? tr(place); return english && /[\u4e00-\u9fff]/.test(name ?? "") ? "" : name; };
 /** 图谱里的作品（代表作），加上美术馆和 Wikidata 里的更多作品 */
 function worksOf(n, held, extra) {
   const list = edges.filter((e) => e.from === n.id && e.type === "created").map((e) => byId.get(e.to)).map((w) => {
@@ -27,9 +30,9 @@ function worksOf(n, held, extra) {
   });
   const have = new Set(list.map((w) => w.key).filter(Boolean)), named = new Set(list.flatMap((w) => [w.name, w.zh]));
   // 英文页面里主名用外文，中文名写在后面
-  const both = (name, en) => (english && en ? { name: en, en: name } : { name, en });
+  const both = (name, en) => (english && en ? { name: en, en: n.far ? "" : name } : { name, en });
   for (const [name, en, year, kind, number] of held?.works ?? []) if (!have.has(number) && !(named.has(name) && !/^无题/.test(name))) list.push({ ...both(name, en), year, kind: tr(kind), place: "M+", url: mplusWork(en, number, held), site: "M+" });
-  for (const w of extra) if (!named.has(w.name)) list.push({ ...w, ...both(w.name, w.nameEn), kind: tr(w.kind), site: w.site ?? (w.place === "MoMA" || w.place === "Tate" ? w.place : "Wikidata") });
+  for (const w of extra) if (!named.has(w.name)) list.push({ ...w, ...both(w.name, w.nameEn), kind: tr(w.kind), place: room(w.place), credit: tr(w.credit), site: w.site ?? (w.place === "MoMA" || w.place === "Tate" ? w.place : "Wikidata") });
   return list.sort((a, b) => (a.year ?? 9999) - (b.year ?? 9999));
 }
 function enlarge(w, n) {

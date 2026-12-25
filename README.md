@@ -8,9 +8,12 @@
 
 **[开始测评](https://someone-tokki.github.io/12art/)** ·
 [浏览艺术图谱](https://someone-tokki.github.io/12art/graph/) ·
-[和其他人对比](https://someone-tokki.github.io/12art/#vs)
+[和其他人对比](https://someone-tokki.github.io/12art/#vs) ·
+[English](https://someone-tokki.github.io/12art/?lang=en)
 
 </div>
+
+> **In English:** answer 40 to 100 questions and see which art movements, artists and ideas your taste is closest to, and which city would suit you. The whole site can be switched to English: [take the quiz](https://someone-tokki.github.io/12art/?lang=en).
 
 ## 测评
 
@@ -50,6 +53,10 @@
 
 <img src="docs/artist.jpg" alt="葛饰北斋的页面，有介绍和代表作品" width="860">
 
+## 中英文
+
+右上角可以切换中文和英文，第一次打开时按浏览器的语言选。题目、报告、图谱、搜索和分享图片都有英文。艺术家的长篇介绍还只有中文，英文页面里显示一句短评，再按图谱里的关系写一段。
+
 ## 在自己的电脑上运行
 
 需要 [Node.js](https://nodejs.org/) 18 或更新的版本，不用安装别的东西。
@@ -79,7 +86,7 @@ node scripts/layout.mjs && node scripts/check.mjs
 | `graph/` | 艺术图谱 |
 | `artist/` | 艺术家页面 |
 | `lib/` | 计分、匹配、搜索和展览 |
-| `data/` | 图谱、题库、作品和美术馆资料 |
+| `data/` | 图谱、题库、作品和美术馆资料，英文在 `data/en/` |
 | `scripts/` | 整理和检查数据的脚本 |
 | `server.mjs` | 本机小服务，能更新展览，也能带密钥查更多来源 |
 
@@ -89,7 +96,7 @@ node scripts/layout.mjs && node scripts/check.mjs
 
 ## 隐私
 
-- 答案和结果只存在你的浏览器里，分享图片在本机生成，不上传。
+- 答案、结果和选的语言只存在你的浏览器里，分享图片在本机生成，不上传。
 - 结果链接把数值放在网址的 `#` 后面，不会发给服务器。拿到链接的人能看到结果。
 - 查近期展览时只发送日期；点“扩大搜索”时只发送搜索的名字。
 - 作品图片直接从维基共享资源载入。

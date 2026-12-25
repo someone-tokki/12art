@@ -2,7 +2,7 @@
 // 其余地区联网查（来源在 lib/shows.mjs）。做完题自动查一次，两边一起更新；平时要用户点按钮。
 import { matchMuseums } from "../lib/museums.mjs";
 import { findShows, mergeShows, otherShows, rankShows, reader } from "../lib/shows.mjs";
-import { english, nameOf, tr, tx } from "../lib/lang.mjs";
+import { english, nameOf, nearby, tr, tx } from "../lib/lang.mjs";
 
 const SHOWN = "art-quiz-shows";
 const AREAS = [["", tx`全部`], ["cn", tx`大陆和香港`], ["asia", tx`亚洲`], ["europe", tx`欧洲`], ["americas", tx`美洲`]];
@@ -33,7 +33,7 @@ export function makeVisits({ el, load, entry, detail, openView, go, fillSheet, b
     const node = byId.get(venue.id), here = everything().filter((x) => x.venue === venue.name), on = [...rankShows(user, here, byId, ids), ...otherShows(here)];
     return {
       name: nameOf(venue), label: tx`美术馆`,
-      body: () => [el("p", { className: "small" }, [venue.nameEn !== venue.name && (english ? venue.name : venue.nameEn), tr(venue.city)].filter(Boolean).join(tx`，`)),
+      body: () => [el("p", { className: "small" }, [venue.nameEn !== venue.name && (english ? nearby(venue.city) && venue.name : venue.nameEn), tr(venue.city)].filter(Boolean).join(tx`，`)),
         venue.note && el("p", {}, tx`${tr(venue.note)}。`),
         el("dl", {}, el("dt", {}, tx`和你的相似度`), el("dd", {}, `${like}%`)),
         el("h3", {}, tx`馆里和你接近的艺术家`), el("div", { className: "chips" }, near.map((a) => el("button", { onclick: () => fillSheet(byId.get(a.id)) }, a.name))),

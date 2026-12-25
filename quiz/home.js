@@ -1,9 +1,9 @@
 // 主页里开始按钮下面的几段：缩小的图谱、示例的十条轴、资料来源。
-import { english, tx } from "../lib/lang.mjs";
+import { english, tr, tx } from "../lib/lang.mjs";
 const svg = (tag, attrs = {}, ...children) => { const n = document.createElementNS("http://www.w3.org/2000/svg", tag); for (const k in attrs) n.setAttribute(k, attrs[k]); n.append(...children.flat()); return n; };
 
 const COLOR = { europe: "var(--structure)", americas: "var(--atmosphere)", "east-asia": "var(--green)", other: "var(--idea)", global: "var(--soft)" };
-/** 图上写出名字的几个流派，只起指路的作用 */
+/** 图上写出名字的几个流派，只起指路的作用。英文名长，水墨那个往左排，免得碰到浮世绘 */
 const SIGNS = new Set(["m:impressionism", "m:baroque", "m:surrealism", "m:abstract-expressionism", "m:ukiyo-e", "m:ink-painting", "m:comics-animation", "m:video-art", "m:chinese-contemporary", "m:bengal-school"]);
 const SAMPLES = ["a:vincent-van-gogh", "a:ni-zan", "a:katsushika-hokusai", "a:piet-mondrian", "a:frida-kahlo"];
 const REPO = "https://github.com/someone-tokki/12art";
@@ -22,13 +22,13 @@ export function makeHome({ el, load, nodes, edges, dimensions, axisBar }) {
       const [x, y, r] = at;
       if (n.type === "movement") {
         rings.push(svg("circle", { cx: x, cy: y, r, stroke: COLOR[n.area], fill: COLOR[n.area] }));
-        if (SIGNS.has(n.id)) signs.push(svg("text", x > 11000 ? { x: x + r, y: y + 62, "text-anchor": "end" } : { x, y: y + 62, "text-anchor": "middle" }, n.name));
+        if (SIGNS.has(n.id)) signs.push(svg("text", x > 11000 || (english && n.id === "m:ink-painting") ? { x: x + r, y: y + 62, "text-anchor": "end" } : { x, y: y + 62, "text-anchor": "middle" }, n.name));
       } else if (n.type === "artist" && area.has(n.id)) dots.push(svg("circle", { cx: x, cy: y, r: 21, fill: COLOR[area.get(n.id)] }));
     }
     return svg("svg", { viewBox: `0 ${top} ${W} ${bottom - top + 420}`, role: "img", "aria-label": tx`缩小的艺术图谱：左右为时间，上下为地区，圆圈是流派，小点是艺术家` },
       svg("g", { class: "grid" }, shown.map((l) => svg("line", { x1: 0, x2: W, y1: l.top, y2: l.top })), svg("line", { x1: 0, x2: W, y1: bottom, y2: bottom })),
       svg("g", { class: "rings" }, rings), svg("g", { class: "dots" }, dots),
-      svg("g", { class: "lanes" }, shown.map((l) => svg("text", { x: 0, y: l.top + 250 }, l.id === "other" ? tx`亚洲其他、非洲、大洋洲` : l.name))),
+      svg("g", { class: "lanes" }, shown.map((l) => svg("text", { x: 0, y: l.top + 250 }, l.id === "other" ? tx`亚洲其他、非洲、大洋洲` : tr(l.name)))),
       svg("g", { class: "signs" }, signs),
       svg("g", { class: "years" }, ticks.filter(([y]) => [1000, 1500, 1800, 1900, 1950, 2000].includes(y)).map(([y, x]) => svg("text", { x, y: bottom + 300, "text-anchor": "middle" }, y))));
   }

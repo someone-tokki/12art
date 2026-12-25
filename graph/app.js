@@ -2,7 +2,7 @@ import { match, ASPECTS } from "../lib/quiz.mjs";
 import { describe } from "../lib/describe.mjs";
 import { closeness, elsewhere, nearest, plain, spellings, splitMaker, viaAlias } from "../lib/search.mjs";
 import { findEntries, toNode, saveExtra, withExtra } from "../lib/cloud.mjs";
-import { chinese, clue, english, localize, localizeQuiz, other, tr, tx } from "../lib/lang.mjs";
+import { chinese, clue, english, localize, localizeQuiz, other, tr, tx, TYPE } from "../lib/lang.mjs";
 
 const load = (name) => fetch(`../data/${name}.json`).then((r) => { if (!r.ok) throw new Error(`${name} 加载失败`); return r.json(); });
 const [library, layout, dimensions] = await Promise.all(["graph", "layout", "dimensions"].map(load));
@@ -40,7 +40,6 @@ function theme() {
   for (const b of document.querySelectorAll("#legend button")) b.firstChild.style.background = COLOR[b.dataset.area];
 }
 theme();
-const TYPE = { movement: tx`流派`, artist: tx`艺术家`, idea: tx`艺术主张`, city: tx`城市`, work: tx`作品`, place: tx`美术馆与收藏地` };
 const FONT = style.getPropertyValue("--serif");
 
 /* ---------- 图 ---------- */

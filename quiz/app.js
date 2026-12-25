@@ -7,7 +7,7 @@ import { MOST, NAME, SHAPES, decodePeople, divides, encodePeople, keyOf, pairs, 
 import { drawCompare, drawShare } from "./share.js";
 import { makeVisits } from "./visit.js";
 import { makeHome } from "./home.js";
-import { clue, english, localize, localizeNode, localizeQuiz, other, tr, tx } from "../lib/lang.mjs";
+import { cap, clue, english, localize, localizeNode, localizeQuiz, other, tr, tx, TYPE } from "../lib/lang.mjs";
 
 const app = document.getElementById("app");
 const load = (name) => fetch(`data/${name}.json`).then((r) => { if (!r.ok) throw new Error(name); return r.json(); });
@@ -205,8 +205,8 @@ function similarSection(user) {
     for (const b of tabs.children) b.setAttribute("aria-selected", b.dataset.tab === tab);
     const m = match(user, movements, use, 5), a = match(user, all.checked ? artists : known, use, 5);
     body.replaceChildren(...(m.length ? [
-      el("div", {}, el("h3", {}, tx`流派`), rank(m, (n) => tx`${n.period}，${n.features}`)),
-      el("div", {}, el("h3", {}, tx`艺术家`), rank(a, (n) => [years(n), n.note ?? targets(n.id, "member")[0]?.name].filter(Boolean).join(tx`，`)))]
+      el("div", {}, el("h3", {}, tx`流派`), rank(m, (n) => tx`${cap(n.period)}，${n.features}`)),
+      el("div", {}, el("h3", {}, tx`艺术家`), rank(a, (n) => [cap(years(n)), n.note ?? targets(n.id, "member")[0]?.name].filter(Boolean).join(english ? ". " : "，")))]
       : [el("p", { className: "small" }, tx`你在这方面很均衡，没有明显接近的对象。`)]));
   };
   tabs.append(...[["overall", tx`总体`], ...ASPECTS.map((a) => [a, ASPECT[a]])].map(([key, text]) => { const b = el("button", { onclick: () => { tab = key; render(); }, data: { tab: key } }, text); b.setAttribute("role", "tab"); return b; }));
@@ -268,7 +268,6 @@ function results(user) {
     el("p", { className: "fine" }, tx`结果仅供参考。审美数值是编辑判断，不是艺术家本人的表态。`)), tx`${best.name} · 我的审美`);
 }
 /* ---------- 底部详情 ---------- */
-const TYPE = { movement: tx`流派`, artist: tx`艺术家`, idea: tx`艺术主张`, city: tx`城市`, work: tx`作品`, place: tx`美术馆与收藏地` };
 const sheet = el("dialog", { className: "sheet" });
 sheet.setAttribute("aria-labelledby", "sheet-title");
 document.body.append(sheet);
@@ -284,13 +283,13 @@ function compared(n) {
   return [el("dl", {},
     el("dt", {}, tx`和你的相似度`), el("dd", {}, `${Math.round(similarity(current, n.vector, gaps.map((g) => g[1].id)))}%`),
     el("dt", {}, tx`最像的地方`), el("dd", {}, gaps.slice(0, 2).map(([, x]) => x.name).join(tx`、`)),
-    gap >= 15 && [el("dt", {}, tx`最不同的地方`), el("dd", {}, tx`${d.name}：你 ${word(d, current[d.id])}，${n.type === "artist" ? tx`对方` : tx`它`} ${word(d, n.vector[d.id])}`)])];
+    gap >= 15 && [el("dt", {}, tx`最不同的地方`), el("dd", {}, tx`${d.name}：你 ${word(d, current[d.id])}，${n.type === "artist" ? (english ? "the artist" : "对方") : tx`它`} ${word(d, n.vector[d.id])}`)])];
 }
 function brief(n) {
   const sources = (id, type) => edges.filter((e) => e.to === id && e.type === type).map((e) => byId.get(e.from));
   const famous = (list) => list.sort((a, b) => !!b.known - !!a.known);
   const more = (title, list) => list.length > 0 && [el("h3", {}, title), el("div", { className: "chips" }, [...new Set(list)].slice(0, 5).map((x) => el("button", { onclick: () => fillSheet(x) }, x.name)))];
-  if (n.type === "movement") return [n.period + tx`，` + n.region, describe(n), more(tx`代表艺术家`, famous(sources(n.id, "member"))), more(tx`代表城市`, targets(n.id, "based"))];
+  if (n.type === "movement") return [cap(n.period) + tx`，` + n.region, describe(n), more(tx`代表艺术家`, famous(sources(n.id, "member"))), more(tx`代表城市`, targets(n.id, "based"))];
   if (n.type === "artist") return [[n.who, other(n), years(n), n.also && tx`也是${(n.jobs ?? n.also).join(tx`、`)}`].filter(Boolean).join(tx`，`), describe(n, (type) => targets(n.id, type), (type) => sources(n.id, type)), more(edges.some((e) => e.from === n.id && e.origin === "guess") ? tx`可能相近的流派` : tx`流派`, targets(n.id, "member")), more(tx`代表作品`, targets(n.id, "created"))];
   if (n.type === "idea") return [`${n.source}${n.checked ? "" : tx`，出处待查证`}`, n.claim, more(tx`提出或代表者`, sources(n.id, "proposed")), more(tx`相关流派`, sources(n.id, "supports"))];
   if (n.type === "city") return [n.country, n.note, more(tx`相关流派`, sources(n.id, "based")), more(tx`在这里生活或工作过`, famous(sources(n.id, "lived"))), more(tx`美术馆`, sources(n.id, "located"))];
@@ -591,7 +590,7 @@ function comparePage({ people: chosen, broken }, note = "") {
       el("p", { className: "small" }, tx`每个小点是一个流派。`)))),
 
     el("section", {}, el("h2", {}, tx`都接近的`), el("div", { className: "two" },
-      el("div", {}, el("h3", {}, tx`流派`), rank(near, (n) => tx`${n.period}，${n.features}`)), el("div", {}, el("h3", {}, tx`艺术家`), rank(who, (n) => [years(n), n.note].filter(Boolean).join(tx`，`)))),
+      el("div", {}, el("h3", {}, tx`流派`), rank(near, (n) => tx`${cap(n.period)}，${n.features}`)), el("div", {}, el("h3", {}, tx`艺术家`), rank(who, (n) => [cap(years(n)), n.note].filter(Boolean).join(english ? ". " : "，")))),
       el("p", { className: "small" }, tx`百分比取最低的那个人。`)),
 
     split.length > 0 && el("section", {}, el("h2", {}, tx`最容易争起来的流派`), el("div", { className: "two" }, split.map(([a, b, x]) => el("div", {}, el("h3", {}, tx`${a.label}更接近`), entry(byId.get(x.id)), el("p", { className: "small" }, tx`${a.label} ${x.mine}%，${b.label} ${x.theirs}%。${byId.get(x.id).features}`))))),

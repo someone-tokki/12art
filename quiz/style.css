@@ -30,7 +30,7 @@ main { max-width: 960px; margin: 0 auto; padding: 0 24px 96px; }
 .lengths { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 36px; }
 .lengths button { padding: 18px 20px; border: 1px solid var(--line); border-radius: 2px; background: none; text-align: left; }
 .lengths button:hover { border-color: var(--ink); }
-.lengths b { display: block; font-size: 24px; font-weight: 600; }
+.lengths b { display: block; font-size: 24px; font-weight: 600; white-space: nowrap; }
 .lengths span { color: var(--soft); font-size: 14px; }
 .again { display: flex; flex-wrap: wrap; gap: 8px 20px; margin-top: 24px; }
 .link { padding: 6px 0; border: 0; background: none; text-decoration: underline; text-underline-offset: 4px; }
@@ -61,7 +61,7 @@ main { max-width: 960px; margin: 0 auto; padding: 0 24px 96px; }
 .ask .count b { margin-left: 12px; color: var(--ink); font-weight: 600; }
 .progress { height: 2px; margin-top: 8px; background: var(--line); }
 .progress i { display: block; height: 100%; background: var(--ink); transition: width .2s; }
-.ask h1 { min-height: 4.2em; margin-top: 40px; font-size: clamp(24px, 4.4vw, 32px); line-height: 1.4; outline: none; }
+.ask h1 { min-height: 4.2em; margin-bottom: 16px; margin-top: 40px; font-size: clamp(24px, 4.4vw, 32px); line-height: 1.4; outline: none; }
 .answers { display: grid; gap: 8px; }
 .answers button { display: flex; justify-content: space-between; align-items: center; min-height: 52px; padding: 0 18px; border: 1px solid var(--line); border-radius: 2px; background: none; text-align: left; }
 .answers button:hover { border-color: var(--ink); }
@@ -80,6 +80,7 @@ main { max-width: 960px; margin: 0 auto; padding: 0 24px 96px; }
 .scale button[aria-pressed=true] i { border-color: var(--bg); background: var(--bg); }
 .ends { display: grid; grid-template-columns: 1fr auto 1fr; margin-top: 8px; font-size: 14px; color: var(--soft); }
 .ends span:last-child { text-align: right; }
+.ends span:nth-child(2) { padding: 0 8px; }
 .look h1 { min-height: 0; margin-top: 24px; }
 .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 18px; }
 .pair figure { margin: 0; }
@@ -264,7 +265,7 @@ details .adding { margin-top: 12px; }
   header { padding: 12px 16px; }
   main { padding: 0 16px 64px; }
   .lengths { grid-template-columns: 1fr; gap: 8px; }
-  .lengths button { display: flex; align-items: baseline; justify-content: space-between; padding: 14px 16px; }
+  .lengths button { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 14px 16px; }
   .axes, .plane, .two { grid-template-columns: 1fr; }
   .tabs { gap: 2px; }
   .tabs button { padding: 8px 10px; }
