@@ -5,6 +5,7 @@
   --europe: #3a7ab0; --americas: #b0602a; --east-asia: #4f9d70; --other: #5b3f86; --global: #77726a;
   --serif: "Songti SC", "Source Han Serif SC", "Noto Serif CJK SC", STSong, SimSun, serif;
 }
+:root:lang(en) { --serif: Baskerville, "Palatino Linotype", Palatino, Georgia, "Songti SC", serif; }
 * { box-sizing: border-box; }
 html, body { margin: 0; height: 100%; overflow: hidden; background: var(--bg); color: var(--ink); font: 15px/1.65 var(--serif); }
 button, input { font: inherit; color: inherit; }

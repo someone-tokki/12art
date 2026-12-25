@@ -1,10 +1,11 @@
 import { ASPECTS, COMPASS, compass, lean } from "../lib/quiz.mjs";
 import { SHAPES, part, stack } from "../lib/compare.mjs";
+import { english, tx } from "../lib/lang.mjs";
 
 // 分享图片：在浏览器里用画布画好，不上传。3:4 竖图，适合手机保存和发到社交平台
 const W = 1080, H = 1440, M = 72;
 // 颜色和 quiz/style.css 一致；画布读不到样式表，改一处要改两处
-const PAPER = "#f8f7f3", INK = "#22211e", SOFT = "#6a675f", LINE = "#dedacf", EDGE = "#a39d8f", SEAL = "#a8322a", FONT = '"Songti SC", "Source Han Serif SC", "Noto Serif CJK SC", STSong, SimSun, serif';
+const PAPER = "#f8f7f3", INK = "#22211e", SOFT = "#6a675f", LINE = "#dedacf", EDGE = "#a39d8f", SEAL = "#a8322a", FONT = (english ? 'Baskerville, "Palatino Linotype", Palatino, Georgia, ' : "") + '"Songti SC", "Source Han Serif SC", "Noto Serif CJK SC", STSong, SimSun, serif';
 const COLOR = { structure: "#2874ab", atmosphere: "#a85420", idea: "#5b3d88" };
 const TINT = { "01": COLOR.idea, "11": COLOR.atmosphere, "00": COLOR.structure, "10": "#4f9d70" };
 
@@ -50,7 +51,7 @@ export function drawShare(data) {
   const page = paper(), { canvas, c, text, rule, halo } = page;
 
   // 标题
-  text(data.mine ? "我的审美最接近" : "这份审美最接近", M, 112, { size: 32, color: SOFT });
+  text(data.mine ? tx`我的审美最接近` : tx`这份审美最接近`, M, 112, { size: 32, color: SOFT });
   text(data.best.name, M - 4, 236, { size: 108, bold: true, max: W - 2 * M, min: 56 });
   text(data.best.fit, M, 300, { size: 32, max: W - 2 * M, min: 24 });
   rule(338);
@@ -60,7 +61,7 @@ export function drawShare(data) {
   grid(data.dimensions, (d, x, y) => {
     const width = WIDTH, value = data.user[d.id], { side, percent } = lean(value), even = side === "balanced", color = even ? "#746f64" : COLOR[d.aspect];
     text(d.name, x, y, { size: 26, bold: true });
-    text(even ? "均衡" : `${percent}% ${d[side]}`, x + width, y, { size: 24, bold: !even, color: even ? SOFT : color, align: "right" });
+    text(even ? tx`均衡` : `${percent}% ${d[side]}`, x + width, y, { size: 24, bold: !even, color: even ? SOFT : color, align: "right" });
     c.fillStyle = LINE; c.fillRect(x, y + 19, width, 2);
     const at = x + (value / 100) * width, middle = x + width / 2;
     c.fillStyle = color; c.fillRect(Math.min(at, middle), y + 17, Math.abs(at - middle), 6);
@@ -73,16 +74,16 @@ export function drawShare(data) {
   const me = compass(data.user);
   quadrants(page, data);
   c.beginPath(); c.arc(px(me.x), py(me.y), 11, 0, 7); c.fillStyle = SEAL; c.fill(); c.lineWidth = 3; c.strokeStyle = PAPER; c.stroke();
-  halo(data.mine ? "我" : "这里", Math.max(X + 28, Math.min(X + S - 28, px(me.x))), py(me.y) + (me.y > 88 ? 42 : -22), "center", 24, true, SEAL);
+  halo(data.mine ? tx`我` : tx`这里`, Math.max(X + 28, Math.min(X + S - 28, px(me.x))), py(me.y) + (me.y > 88 ? 42 : -22), "center", 24, true, SEAL);
 
   // 右侧：象限名和最接近的流派
   const R = X + S + 72, room = W - M - R;
-  text("所在象限", R, Y + 16, { size: 24, color: SOFT });
+  text(tx`所在象限`, R, Y + 16, { size: 24, color: SOFT });
   text(data.quadrants[`${me.x < 50 ? 0 : 1}${me.y < 50 ? 0 : 1}`], R, Y + 70, { size: 48, bold: true, max: room });
-  text("最像的流派", R, Y + 130, { size: 24, color: SOFT });
+  text(tx`最像的流派`, R, Y + 130, { size: 24, color: SOFT });
   data.closest.slice(0, 5).forEach((m, i) => { const y = Y + 172 + i * 44; text(m.name, R, y, { size: 30, bold: i === 0, max: room - 90, min: 22 }); text(`${m.similarity}%`, W - M, y, { size: 28, color: SOFT, align: "right" }); });
 
-  text("艺术审美测评", W - M, H - 32, { size: 22, color: SOFT, align: "right" });
+  text(tx`艺术审美测评`, W - M, H - 32, { size: 22, color: SOFT, align: "right" });
   return canvas;
 }
 
@@ -107,7 +108,7 @@ export function drawCompare(data) {
     const values = people.map((p) => p.vector[d.id]), low = Math.min(...values), high = Math.max(...values), gap = Math.round(high - low), rows = stack(values, 5), most = 2 * Math.max(...rows) + 1;
     const step = most > 1 ? Math.min(19, 36 / (most - 1)) : 0, at = (v) => x + (v / 100) * WIDTH;
     text(d.name, x, y, { size: 26, bold: true });
-    text(gap < 6 ? "几乎一样" : `${people.length > 2 ? "最多" : ""}相差 ${gap}`, x + WIDTH, y, { size: 22, color: gap < 25 ? SOFT : INK, bold: gap >= 25, align: "right" });
+    text(gap < 6 ? tx`几乎一样` : tx`${people.length > 2 ? tx`最多` : ""}相差 ${gap}`, x + WIDTH, y, { size: 22, color: gap < 25 ? SOFT : INK, bold: gap >= 25, align: "right" });
     c.fillStyle = LINE; c.fillRect(x, y + 23, WIDTH, 2);
     c.fillStyle = EDGE; c.fillRect(at(low), y + 22, at(high) - at(low), 4); c.fillRect(x + WIDTH / 2 - 1, y + 14, 2, 20);
     text(d.left, x, y + 54, { size: 20, color: SOFT }); text(d.right, x + WIDTH, y + 54, { size: 20, color: SOFT, align: "right" });
@@ -118,7 +119,7 @@ export function drawCompare(data) {
   const spots = part(people.map((p) => { const at = compass(p.vector); return [px(at.x), py(at.y)]; }), 22), taken = spots.map(([x, y]) => [x - 12, y - 12, x + 12, y + 12]);
   spots.forEach(([x, y], i) => mark(i, x, y, 1.1));
   people.forEach((p, i) => {
-    const [x, y] = spots[i], name = [...p.name].length > 6 ? `${[...p.name].slice(0, 5).join("")}…` : p.name, w = wide(name, 22, true);
+    const [x, y] = spots[i], name = [...p.name].length > (english ? 12 : 6) ? `${[...p.name].slice(0, english ? 11 : 5).join("")}…` : p.name, w = wide(name, 22, true);
     const place = [[x, y + 36], [x, y - 20], [x + w / 2 + 20, y + 8], [x - w / 2 - 20, y + 8], [x, y + 60], [x, y - 44]].find(([a, b]) => a - w / 2 > X && a + w / 2 < X + S && b - 20 > Y && b + 4 < Y + S && !taken.some((q) => a - w / 2 < q[2] && a + w / 2 > q[0] && b - 18 < q[3] && b + 4 > q[1]));
     if (!place) return; // 上面的图例已经写了名字，挤不下就不写
     taken.push([place[0] - w / 2, place[1] - 18, place[0] + w / 2, place[1] + 4]); halo(name, place[0], place[1], "center", 22, true);
@@ -133,6 +134,6 @@ export function drawCompare(data) {
     y += 16;
   }
   if (data.source) text(data.source, M, H - 28, { size: 20, color: SOFT, max: 640 });
-  text("艺术审美测评", W - M, H - 28, { size: 22, color: SOFT, align: "right" });
+  text(tx`艺术审美测评`, W - M, H - 28, { size: 22, color: SOFT, align: "right" });
   return canvas;
 }
